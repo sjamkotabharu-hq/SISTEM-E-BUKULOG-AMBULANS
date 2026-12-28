@@ -1,6 +1,9 @@
 package my.sjam.kotabharu
 
 import android.Manifest
+import android.os.Build
+import android.provider.Settings
+import androidx.appcompat.app.AlertDialog
 import android.content.Intent
 import android.app.NotificationManager
 
@@ -43,6 +46,657 @@ private val geofenceManager by lazy {
 }
 
 private var gpsBusy = false
+
+// =====================================
+// SJAM - KEBENARAN GPS DAN NOTIFIKASI
+// =====================================
+
+private var permissionResult:
+    ((Boolean, String) -> Unit)? = null
+
+private var permissionTripId: String? = null
+
+private var permissionDialog: AlertDialog? = null
+
+// SEMAK KEBENARAN LOKASI TEPAT
+
+private fun sjamHasFineLocation(): Boolean {
+
+    return ContextCompat.checkSelfPermission(
+
+        this,
+
+        Manifest.permission.ACCESS_FINE_LOCATION
+
+    ) == PackageManager.PERMISSION_GRANTED
+
+}
+
+
+// SEMAK KEBENARAN GPS LATAR BELAKANG
+
+private fun sjamHasBackgroundLocation(): Boolean {
+
+    if (Build.VERSION.SDK_INT < 29) {
+
+        return true
+
+    }
+
+    return ContextCompat.checkSelfPermission(
+
+        this,
+
+        Manifest.permission.ACCESS_BACKGROUND_LOCATION
+
+    ) == PackageManager.PERMISSION_GRANTED
+
+}
+
+
+// SEMAK KEBENARAN NOTIFIKASI
+
+private fun sjamHasNotificationPermission(): Boolean {
+
+    if (Build.VERSION.SDK_INT >= 33) {
+
+        if (
+
+            ContextCompat.checkSelfPermission(
+
+                this,
+
+                Manifest.permission.POST_NOTIFICATIONS
+
+            ) != PackageManager.PERMISSION_GRANTED
+
+        ) {
+
+            return false
+
+        }
+
+    }
+
+    val manager = getSystemService(
+
+        NOTIFICATION_SERVICE
+
+    ) as NotificationManager
+
+    if (!manager.areNotificationsEnabled()) {
+
+        return false
+
+    }
+
+    val channel = manager.getNotificationChannel(
+
+        GeofenceReceiver.CHANNEL_ID
+
+    )
+
+    return channel == null ||
+
+        channel.importance !=
+        NotificationManager.IMPORTANCE_NONE
+
+}
+
+
+// TAMATKAN PROSES PERMINTAAN KEBENARAN
+
+private fun finishSjamPermission(
+
+    success: Boolean,
+
+    message: String
+
+) {
+
+    val callback = permissionResult
+
+    permissionResult = null
+
+    permissionTripId = null
+
+    permissionDialog?.dismiss()
+
+    permissionDialog = null
+
+    callback?.invoke(success, message)
+
+}
+
+
+// BUKA TETAPAN APLIKASI
+
+private val sjamSettingsLauncher =
+
+    registerForActivityResult(
+
+        ActivityResultContracts.StartActivityForResult()
+
+    ) {
+
+        if (permissionResult != null) {
+
+            if (!sjamHasFineLocation()) {
+
+                finishSjamPermission(
+
+                    false,
+
+                    "Lokasi tepat belum dibenarkan."
+
+                )
+
+            } else if (!sjamHasBackgroundLocation()) {
+
+                finishSjamPermission(
+
+                    false,
+
+                    "Lokasi sepanjang masa belum dibenarkan."
+
+                )
+
+            } else {
+
+                requestSjamNotification()
+
+            }
+
+        }
+
+    }
+
+
+// BUKA TETAPAN NOTIFIKASI
+
+private val sjamNotificationSettingsLauncher =
+
+    registerForActivityResult(
+
+        ActivityResultContracts.StartActivityForResult()
+
+    ) {
+
+        if (permissionResult != null) {
+
+            if (
+
+                sjamHasFineLocation() &&
+
+                sjamHasBackgroundLocation() &&
+
+                sjamHasNotificationPermission()
+
+            ) {
+
+                finishSjamPermission(
+
+                    true,
+
+                    "Semua kebenaran telah diberikan."
+
+                )
+
+            } else {
+
+                finishSjamPermission(
+
+                    false,
+
+                    "Kebenaran GPS atau notifikasi belum lengkap."
+
+                )
+
+            }
+
+        }
+
+    }
+
+
+// PAPAR PENERANGAN GPS LATAR BELAKANG
+
+private fun showSjamLocationSettings() {
+
+    if (permissionResult == null) return
+
+    permissionDialog = AlertDialog.Builder(this)
+
+        .setTitle("📍 Kebenaran Lokasi SJAM")
+
+        .setMessage(
+
+            "Untuk menerima peringatan ketibaan, " +
+
+            "aplikasi memerlukan lokasi tepat " +
+
+            "semasa perjalanan aktif, termasuk " +
+
+            "ketika skrin telefon terkunci.\n\n" +
+
+            "Sila pilih:\n\n" +
+
+            "1. Permissions / Kebenaran\n" +
+
+            "2. Location / Lokasi\n" +
+
+            "3. Allow all the time\n" +
+
+            "4. Aktifkan Precise Location\n\n" +
+
+            "Kemudian kembali ke aplikasi SJAM.\n\n" +
+
+            "Pemantauan digunakan untuk mengesan " +
+
+            "ketibaan di pejabat. Laluan GPS " +
+
+            "tidak disimpan dalam Firebase."
+
+        )
+
+        .setPositiveButton("BUKA TETAPAN") { _, _ ->
+
+            val settingsIntent = Intent(
+
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+
+                Uri.parse("package:$packageName")
+
+            )
+
+            try {
+
+                sjamSettingsLauncher.launch(
+
+                    settingsIntent
+
+                )
+
+            } catch (e: Exception) {
+
+                finishSjamPermission(
+
+                    false,
+
+                    "Tidak dapat membuka tetapan aplikasi."
+
+                )
+
+            }
+
+        }
+
+        .setNegativeButton("NANTI") { _, _ ->
+
+            finishSjamPermission(
+
+                false,
+
+                "Pemantauan latar belakang belum diaktifkan."
+
+            )
+
+        }
+
+        .setCancelable(false)
+
+        .show()
+
+}
+
+
+// PERMINTAAN NOTIFIKASI ANDROID 13 KE ATAS
+
+private val sjamNotificationLauncher =
+
+    registerForActivityResult(
+
+        ActivityResultContracts.RequestPermission()
+
+    ) { granted ->
+
+        if (permissionResult != null) {
+
+            if (
+
+                granted &&
+
+                sjamHasNotificationPermission()
+
+            ) {
+
+                finishSjamPermission(
+
+                    true,
+
+                    "Kebenaran notifikasi diberikan."
+
+                )
+
+            } else {
+
+                showSjamNotificationSettings()
+
+            }
+
+        }
+
+    }
+
+
+// PAPAR TETAPAN NOTIFIKASI
+
+private fun showSjamNotificationSettings() {
+
+    if (permissionResult == null) return
+
+    permissionDialog = AlertDialog.Builder(this)
+
+        .setTitle("🔔 Notifikasi SJAM")
+
+        .setMessage(
+
+            "Sila benarkan notifikasi supaya " +
+
+            "anda menerima peringatan apabila " +
+
+            "ambulans kembali ke pejabat SJAM.\n\n" +
+
+            "Aktifkan notifikasi, bunyi dan getaran."
+
+        )
+
+        .setPositiveButton("BUKA TETAPAN") { _, _ ->
+
+            val settingsIntent = Intent(
+
+                Settings.ACTION_APP_NOTIFICATION_SETTINGS
+
+            ).apply {
+
+                putExtra(
+
+                    Settings.EXTRA_APP_PACKAGE,
+
+                    packageName
+
+                )
+
+            }
+
+            try {
+
+                sjamNotificationSettingsLauncher.launch(
+
+                    settingsIntent
+
+                )
+
+            } catch (e: Exception) {
+
+                finishSjamPermission(
+
+                    false,
+
+                    "Tidak dapat membuka tetapan notifikasi."
+
+                )
+
+            }
+
+        }
+
+        .setNegativeButton("NANTI") { _, _ ->
+
+            finishSjamPermission(
+
+                false,
+
+                "Notifikasi belum dibenarkan."
+
+            )
+
+        }
+
+        .setCancelable(false)
+
+        .show()
+
+}
+
+
+// SEMAK DAN MINTA NOTIFIKASI
+
+private fun requestSjamNotification() {
+
+    if (permissionResult == null) return
+
+    if (sjamHasNotificationPermission()) {
+
+        finishSjamPermission(
+
+            true,
+
+            "Semua kebenaran telah diberikan."
+
+        )
+
+        return
+
+    }
+
+    if (
+
+        Build.VERSION.SDK_INT >= 33 &&
+
+        ContextCompat.checkSelfPermission(
+
+            this,
+
+            Manifest.permission.POST_NOTIFICATIONS
+
+        ) != PackageManager.PERMISSION_GRANTED
+
+    ) {
+
+        sjamNotificationLauncher.launch(
+
+            Manifest.permission.POST_NOTIFICATIONS
+
+        )
+
+    } else {
+
+        showSjamNotificationSettings()
+
+    }
+
+}
+
+
+// PERMINTAAN GPS LATAR BELAKANG ANDROID 10
+
+private val sjamBackgroundLauncher =
+
+    registerForActivityResult(
+
+        ActivityResultContracts.RequestPermission()
+
+    ) { granted ->
+
+        if (permissionResult != null) {
+
+            if (granted) {
+
+                requestSjamNotification()
+
+            } else {
+
+                showSjamLocationSettings()
+
+            }
+
+        }
+
+    }
+
+
+// SEMAK GPS SEPANJANG MASA
+
+private fun requestSjamBackgroundLocation() {
+
+    if (permissionResult == null) return
+
+    if (sjamHasBackgroundLocation()) {
+
+        requestSjamNotification()
+
+        return
+
+    }
+
+    if (Build.VERSION.SDK_INT == 29) {
+
+        sjamBackgroundLauncher.launch(
+
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+
+        )
+
+    } else {
+
+        showSjamLocationSettings()
+
+    }
+
+}
+
+
+// MINTA LOKASI TEPAT
+
+private val sjamFineLocationLauncher =
+
+    registerForActivityResult(
+
+        ActivityResultContracts.RequestMultiplePermissions()
+
+    ) {
+
+        if (permissionResult != null) {
+
+            if (sjamHasFineLocation()) {
+
+                requestSjamBackgroundLocation()
+
+            } else {
+
+                showSjamLocationSettings()
+
+            }
+
+        }
+
+    }
+
+
+// FUNGSI UTAMA PERMINTAAN KEBENARAN
+
+private fun requestSjamPermissions(
+
+    tripId: String,
+
+    result: (Boolean, String) -> Unit
+
+) {
+
+    if (permissionResult != null) {
+
+        result(
+
+            false,
+
+            "Permintaan kebenaran sedang diproses."
+
+        )
+
+        return
+
+    }
+
+    permissionResult = result
+
+    permissionTripId = tripId
+
+    if (sjamHasFineLocation()) {
+
+        requestSjamBackgroundLocation()
+
+        return
+
+    }
+
+    permissionDialog = AlertDialog.Builder(this)
+
+        .setTitle("📍 GPS E-Buku Log SJAM")
+
+        .setMessage(
+
+            "Aplikasi menggunakan lokasi telefon " +
+
+            "untuk mengesan apabila ambulans " +
+
+            "kembali dalam lingkungan 100 meter " +
+
+            "dari pejabat SJAM.\n\n" +
+
+            "Lokasi latar belakang diperlukan " +
+
+            "untuk peringatan apabila aplikasi " +
+
+            "tidak dipaparkan.\n\n" +
+
+            "Sila benarkan lokasi tepat."
+
+        )
+
+        .setPositiveButton("TERUSKAN") { _, _ ->
+
+            sjamFineLocationLauncher.launch(
+
+                arrayOf(
+
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+
+                    Manifest.permission.ACCESS_FINE_LOCATION
+
+                )
+
+            )
+
+        }
+
+        .setNegativeButton("NANTI") { _, _ ->
+
+            finishSjamPermission(
+
+                false,
+
+                "Kebenaran lokasi belum diberikan."
+
+            )
+
+        }
+
+        .setCancelable(false)
+
+        .show()
+
+}
 
 private var pendingTripId: String? = null
 
@@ -220,32 +874,70 @@ private fun setupSjamBridge() {
 
                     }
 
-                    gpsBusy = true
+                                        gpsBusy = true
 
-                    geofenceManager.startMonitoring(
+                    // SEMAK SEMUA KEBENARAN ANDROID
 
-                        tripId,
+                    requestSjamPermissions(
 
-                        plate
+                        tripId
 
-                    ) { success, text ->
+                    ) { allowed, info ->
 
-                        gpsBusy = false
+                        if (!allowed) {
 
-                        reply(success, text)
+                            gpsBusy = false
 
-                        Toast.makeText(
+                            reply(false, info)
 
-                            this@MainActivity,
+                        } else {
 
-                            text,
+                            // AKTIFKAN GPS SELEPAS
+                            // KEBENARAN DIBERIKAN
 
-                            Toast.LENGTH_LONG
+                            try {
 
-                        ).show()
+                                geofenceManager.startMonitoring(
+
+                                    tripId,
+
+                                    plate
+
+                                ) { success, text ->
+
+                                    gpsBusy = false
+
+                                    reply(success, text)
+
+                                    Toast.makeText(
+
+                                        this@MainActivity,
+
+                                        text,
+
+                                        Toast.LENGTH_LONG
+
+                                    ).show()
+
+                                }
+
+                            } catch (e: Exception) {
+
+                                gpsBusy = false
+
+                                reply(
+
+                                    false,
+
+                                    "GPS gagal diaktifkan."
+
+                                )
+
+                            }
+
+                        }
 
                     }
-
                 }
 
                 // HENTIKAN PEMANTAUAN GPS
