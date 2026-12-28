@@ -29,6 +29,165 @@ input[readonly]{background:#edf3f7;color:#345b72}
 #gpsInfo,#notice{font-size:14px;color:#345b72;overflow-wrap:anywhere}
 #ongoing button{width:100%}
 #ongoing b{overflow-wrap:anywhere}
+/* =====================================
+   SJAM - POPUP PILIH MASA
+===================================== */
+
+.sjam-time-input{
+  cursor:pointer;
+  background:#ffffff;
+  caret-color:transparent;
+}
+
+.sjam-time-input:disabled{
+  cursor:not-allowed;
+  background:#edf3f7;
+}
+
+#sjamTimeDialog{
+  width:90%;
+  max-width:420px;
+  max-height:90dvh;
+  overflow:auto;
+  border:none;
+  border-radius:24px;
+  padding:24px;
+  background:#ffffff;
+  color:#374151;
+  margin:auto;
+  box-shadow:0 15px 50px rgba(0,0,0,0.22);
+}
+
+#sjamTimeDialog::backdrop{
+  background:rgba(0,0,0,0.40);
+  backdrop-filter:blur(2px);
+}
+
+.sjam-time-title{
+  text-align:center;
+  font-size:21px;
+  font-weight:600;
+  color:#4b5563;
+  margin-bottom:24px;
+  letter-spacing:0.5px;
+}
+
+.sjam-time-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:24px;
+}
+
+.sjam-time-box{
+  min-width:0;
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  padding:14px;
+  background:#fafafa;
+  text-align:center;
+}
+
+.sjam-time-label{
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  color:#64748b;
+  margin-bottom:12px;
+}
+
+#sjamTimeDialog select{
+  width:100%;
+  min-width:0;
+  height:76px;
+  background:#ffffff;
+  border:1px solid #d9e0e7;
+  border-radius:12px;
+  text-align:center;
+  text-align-last:center;
+  font-size:32px;
+  font-weight:600;
+  color:#374151;
+  padding:8px;
+  cursor:pointer;
+  margin:0;
+}
+
+#sjamTimeDialog select:focus{
+  outline:none;
+  border-color:#60b979;
+  box-shadow:0 0 0 3px #60b97925;
+}
+
+.sjam-time-actions{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr;
+  gap:10px;
+}
+
+.sjam-time-actions button{
+  min-width:0;
+  padding:14px 5px;
+  border:none;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.sjam-time-clear{
+  background:#f5f5f5;
+  color:#555555;
+}
+
+.sjam-time-cancel{
+  background:#fce8e8;
+  color:#c45b5b;
+}
+
+.sjam-time-set{
+  background:linear-gradient(
+    135deg,
+    #73ce82,
+    #42b967
+  );
+  color:#ffffff;
+}
+
+.sjam-time-actions button:active{
+  transform:scale(0.96);
+}
+
+@media(max-width:400px){
+
+  #sjamTimeDialog{
+    padding:18px;
+    border-radius:20px;
+  }
+
+  .sjam-time-grid{
+    gap:10px;
+  }
+
+  .sjam-time-box{
+    padding:10px;
+  }
+
+  #sjamTimeDialog select{
+    height:68px;
+    font-size:28px;
+  }
+
+  .sjam-time-actions{
+    gap:6px;
+  }
+
+  .sjam-time-actions button{
+    font-size:13px;
+    padding:13px 3px;
+  }
+
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
@@ -61,8 +220,35 @@ input[readonly]{background:#edf3f7;color:#345b72}
 <label>Jenis Kenderaan<input name="kind" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
 <label>No. Pendaftaran<select name="plate" id="plate" required onchange="autoVehicle()"><option value="">Pilih No. Pendaftaran</option></select></label>
 <label class="wide">Tarikh perjalanan<input type="date" name="date" required></label>
-<label>Masa dari<input type="time" name="start" required></label>
-<label>Masa hingga<input type="time" name="end" required></label>
+<label>Masa dari
+  <input
+    type="text"
+    name="start"
+    placeholder="HH:MM"
+    inputmode="none"
+    autocomplete="off"
+    class="sjam-time-input"
+    pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+    onclick="openTimePicker(this)"
+    onbeforeinput="event.preventDefault()"
+    onkeydown="sjamTimeKey(event,this)"
+    required>
+</label>
+
+<label>Masa hingga
+  <input
+    type="text"
+    name="end"
+    placeholder="HH:MM"
+    inputmode="none"
+    autocomplete="off"
+    class="sjam-time-input"
+    pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+    onclick="openTimePicker(this)"
+    onbeforeinput="event.preventDefault()"
+    onkeydown="sjamTimeKey(event,this)"
+    required>
+</label>
 <label>Pemandu<input name="driver" required></label>
 <label>Pembantu (jika ada)<input name="helper"></label>
 <label class="wide">Tujuan dan laluan perjalanan<textarea name="trip" required placeholder="Contoh – Bertugas dari ibu pejabat ke stadium"></textarea></label>
@@ -514,7 +700,308 @@ sections.forEach((s,i)=>s.hidden=i!==0);
 nav.querySelector('button').classList.add('on');
 connectFirebase();
 </script>
+<!-- =====================================
+     SJAM - POPUP PILIH MASA
+====================================== -->
+
+<dialog
+  id="sjamTimeDialog"
+  aria-labelledby="sjamTimeTitle">
+
+  <div
+    class="sjam-time-title"
+    id="sjamTimeTitle">
+    PILIH MASA
+  </div>
+
+  <div class="sjam-time-grid">
+
+    <!-- PILIH JAM -->
+
+    <div class="sjam-time-box">
+
+      <label
+        for="sjamHour"
+        class="sjam-time-label">
+        JAM
+      </label>
+
+      <select id="sjamHour"></select>
+
+    </div>
+
+    <!-- PILIH MINIT -->
+
+    <div class="sjam-time-box">
+
+      <label
+        for="sjamMinute"
+        class="sjam-time-label">
+        MINIT
+      </label>
+
+      <select id="sjamMinute"></select>
+
+    </div>
+
+  </div>
+
+  <!-- BUTANG TINDAKAN -->
+
+  <div class="sjam-time-actions">
+
+    <button
+      type="button"
+      class="sjam-time-clear"
+      onclick="clearTimePicker()">
+      Kosongkan
+    </button>
+
+    <button
+      type="button"
+      class="sjam-time-cancel"
+      onclick="closeTimePicker()">
+      Batal
+    </button>
+
+    <button
+      type="button"
+      class="sjam-time-set"
+      onclick="saveTimePicker()">
+      SET
+    </button>
+
+  </div>
+
+</dialog>
+
+<script>
+
+// =====================================
+// SJAM - SISTEM PILIH MASA 24 JAM
+// =====================================
+
+let sjamSelectedTimeInput = null;
+
+const sjamTimeDialog =
+  document.getElementById('sjamTimeDialog');
+
+const sjamHour =
+  document.getElementById('sjamHour');
+
+const sjamMinute =
+  document.getElementById('sjamMinute');
+
+
+// =====================================
+// SENARAI JAM 00 HINGGA 23
+// =====================================
+
+for(let i=0; i<24; i++){
+
+  const value = String(i).padStart(2,'0');
+
+  sjamHour.add(
+    new Option(value,value)
+  );
+
+}
+
+
+// =====================================
+// SENARAI MINIT 00 HINGGA 59
+// =====================================
+
+for(let i=0; i<60; i++){
+
+  const value = String(i).padStart(2,'0');
+
+  sjamMinute.add(
+    new Option(value,value)
+  );
+
+}
+
+
+// =====================================
+// BUKA POPUP PILIH MASA
+// =====================================
+
+function openTimePicker(input){
+
+  if(input.disabled || input.readOnly){
+    return;
+  }
+
+  sjamSelectedTimeInput = input;
+
+  const currentValue = input.value;
+
+  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(currentValue)){
+
+    const parts = currentValue.split(':');
+
+    sjamHour.value = parts[0];
+
+    sjamMinute.value = parts[1];
+
+  }else{
+
+    sjamHour.value = '00';
+
+    sjamMinute.value = '00';
+
+  }
+
+  if(!sjamTimeDialog.open){
+
+    sjamTimeDialog.showModal();
+
+  }
+
+}
+
+
+// =====================================
+// SOKONGAN PAPAN KEKUNCI
+// =====================================
+
+function sjamTimeKey(event,input){
+
+  if(event.key === 'Tab'){
+    return;
+  }
+
+  if(event.key === 'Enter' ||
+     event.key === ' '){
+
+    event.preventDefault();
+
+    openTimePicker(input);
+
+    return;
+
+  }
+
+  if(event.key.length === 1 ||
+     event.key === 'Backspace' ||
+     event.key === 'Delete'){
+
+    event.preventDefault();
+
+  }
+
+}
+
+
+// =====================================
+// SIMPAN MASA
+// =====================================
+
+function saveTimePicker(){
+
+  const input = sjamSelectedTimeInput;
+
+  if(!input || input.disabled || input.readOnly){
+
+    closeTimePicker();
+
+    return;
+
+  }
+
+  const hour = sjamHour.value;
+
+  const minute = sjamMinute.value;
+
+  input.value = hour + ':' + minute;
+
+  input.dispatchEvent(
+    new Event('input',{bubbles:true})
+  );
+
+  input.dispatchEvent(
+    new Event('change',{bubbles:true})
+  );
+
+  closeTimePicker();
+
+}
+
+
+// =====================================
+// KOSONGKAN MASA
+// =====================================
+
+function clearTimePicker(){
+
+  const input = sjamSelectedTimeInput;
+
+  if(input && !input.disabled && !input.readOnly){
+
+    input.value = '';
+
+    input.dispatchEvent(
+      new Event('input',{bubbles:true})
+    );
+
+    input.dispatchEvent(
+      new Event('change',{bubbles:true})
+    );
+
+  }
+
+  closeTimePicker();
+
+}
+
+
+// =====================================
+// TUTUP POPUP
+// =====================================
+
+function closeTimePicker(){
+
+  sjamTimeDialog.close();
+
+  sjamSelectedTimeInput = null;
+
+}
+
+
+// =====================================
+// TEKAN LUAR POPUP UNTUK TUTUP
+// =====================================
+
+sjamTimeDialog.addEventListener('click',function(e){
+
+  if(e.target !== sjamTimeDialog){
+    return;
+  }
+
+  const rect = sjamTimeDialog.getBoundingClientRect();
+
+  if(
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  ){
+
+    closeTimePicker();
+
+  }
+
+});
+
+sjamTimeDialog.addEventListener('close',function(){
+
+  sjamSelectedTimeInput = null;
+
+});
+
+</script>
+
 </body>
 </html>
-
 
