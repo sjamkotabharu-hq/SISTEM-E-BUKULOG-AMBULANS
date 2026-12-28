@@ -2,10 +2,8 @@ name: Build SJAM APK
 
 on:
   workflow_dispatch:
-
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'android/**'
       - 'app/**'
@@ -15,103 +13,50 @@ permissions:
   contents: read
 
 jobs:
-
   build:
-
     name: Bina APK SJAM
-
     runs-on: ubuntu-24.04
-
     timeout-minutes: 30
 
     steps:
-
-      # LANGKAH 1
-      # AMBIL SEMUA FAIL GITHUB
-
       - name: Checkout Repository
         uses: actions/checkout@v6
-
-      # LANGKAH 2
-      # PASANG JAVA 17
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      # LANGKAH 3
-      # PASANG GRADLE 8.9
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
 
-      # LANGKAH 4
-      # SEDIAKAN ANDROID SDK
-
-                - name: Setup Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK Packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;34.0.0"
-
-      # LANGKAH 5
-      # SEMAK FAIL PROJEK
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
 
       - name: Semak Fail SJAM
         run: |
-          echo "Semakan projek SJAM"
-          ls -la
-          ls -la android
-          ls -la app
-
-          test -f android/settings.gradle
-          test -f android/build.gradle
-          test -f app/build.gradle
-          test -f app/src/main/AndroidManifest.xml
-          test -f app/src/main/java/my/sjam/kotabharu/MainActivity.kt
-          test -f app/src/main/java/my/sjam/kotabharu/GeofenceManager.kt
-          test -f app/src/main/java/my/sjam/kotabharu/GeofenceReceiver.kt
-          test -f app/src/main/res/drawable-nodpi/ic_sjam.png
-
-          echo "Semua fail utama dijumpai"
-
-      # LANGKAH 6
-      # BINA APK ANDROID
+          for file in android/settings.gradle android/build.gradle app/build.gradle app/src/main/AndroidManifest.xml app/src/main/java/my/sjam/kotabharu/{MainActivity,GeofenceManager,GeofenceReceiver}.kt app/src/main/res/drawable-nodpi/ic_sjam.png
+          do
+            test -f "$file" || { echo "::error::Fail tiada - $file"; exit 1; }
+          done
 
       - name: Build SJAM APK
         working-directory: android
-        run: |
-          gradle :app:assembleDebug \
-            -Pandroid.useAndroidX=true \
-            -Pandroid.enableJetifier=false \
-            --no-daemon \
-            --stacktrace
-
-      # LANGKAH 7
-      # TUKAR NAMA FAIL APK
+        run: gradle :app:assembleDebug -Pandroid.useAndroidX=true -Pandroid.enableJetifier=false --no-daemon --stacktrace
 
       - name: Rename APK
-        run: |
-          mkdir -p output
-
-          cp app/build/outputs/apk/debug/app-debug.apk \
-            output/SJAM-E-BUKU-LOG.apk
-
-          ls -lh output
-
-      # LANGKAH 8
-      # SIMPAN APK UNTUK DOWNLOAD
+        run: cp app/build/outputs/apk/debug/app-debug.apk SJAM-E-BUKU-LOG.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: SJAM-E-BUKU-LOG-APK
-          path: output/SJAM-E-BUKU-LOG.apk
+          path: SJAM-E-BUKU-LOG.apk
           if-no-files-found: error
           retention-days: 30
-
