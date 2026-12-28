@@ -209,7 +209,76 @@ input[readonly]{background:#edf3f7;color:#345b72}
 <article><h2>Tindakan pantas</h2><div class="actions"><button class="blue" onclick="go(1)">＋ Tambah rekod perjalanan</button><button class="green" onclick="go(2)">Lihat & cari rekod</button></div></article>
 <article><h2>Perjalanan sedang berlangsung</h2>
 <div id="ongoing"></div>
-<div id="gpsInfo" role="status"></div></article>
+<div id="gpsInfo" role="status"></div>
+
+<!-- NOTIFIKASI GOOGLE CHROME SJAM -->
+
+<div id="sjamChromeBox"
+style="
+background:#f0f8f4;
+border:1px solid #cce5d6;
+border-radius:14px;
+padding:15px;
+margin-top:15px;
+">
+
+  <div style="
+  font-size:16px;
+  font-weight:700;
+  color:#286246;
+  margin-bottom:10px;">
+    🔔 Notifikasi Ketibaan
+  </div>
+
+  <div id="sjamChromeStatus"
+  role="status"
+  style="
+  font-size:14px;
+  color:#456174;
+  margin-bottom:12px;">
+    Pemantauan GPS belum aktif.
+  </div>
+
+  <div id="sjamChromeDistance"
+  style="
+  font-size:16px;
+  font-weight:600;
+  color:#285a7b;
+  margin-bottom:12px;">
+    📍 Jarak dari pejabat — 
+  </div>
+
+  <button
+    type="button"
+    class="green"
+    style="width:100%;margin-bottom:10px;"
+    onclick="testChromeNotification()">
+    🔔 Uji Notifikasi Chrome
+  </button>
+
+  <button
+    type="button"
+    id="sjamStopChrome"
+    style="
+    width:100%;
+    background:#fce4e4;
+    color:#ad3030;
+    display:none;"
+    onclick="stopChromeMonitoring()">
+    Hentikan Pemantauan GPS
+  </button>
+
+  <div style="
+  font-size:12px;
+  color:#64748b;
+  margin-top:10px;">
+    Pemantauan lokasi berfungsi semasa
+    halaman SJAM aktif dan kelihatan.
+  </div>
+
+</div>
+
+</article>
 <article>
   <h2><small id="month"></small>Statistik bulanan</h2>
   <div id="monthlyStats"></div>
@@ -376,7 +445,40 @@ function renderActive(){
   box.innerHTML='<b>'+esc(a.plate)+' · Sedang keluar</b><p>'+esc(a.driver)+' · '+esc(a.date)+' · '+esc(a.start)+'</p><p>'+esc(a.trip)+'<br>Meter sebelum '+esc(a.before)+' km</p>';
   if(a.owner===firebase.auth().currentUser?.uid){
    const btn=document.createElement('button');btn.className='blue';btn.textContent='Sahkan Tiba di Pejabat';
-   btn.onclick=()=>unlock(a,false);box.append(btn);
+   // BUTANG ASAL SAHKAN TIBA
+
+btn.onclick=()=>unlock(a,false);
+
+box.append(btn);
+
+
+// BUTANG NOTIFIKASI GOOGLE CHROME
+
+if(!isSjamAndroid()){
+
+  const gpsButton =
+    document.createElement('button');
+
+  gpsButton.type = 'button';
+
+  gpsButton.className = 'green';
+
+  gpsButton.style.marginTop = '10px';
+
+  gpsButton.style.width = '100%';
+
+  gpsButton.textContent =
+    '🔔 Aktifkan Notifikasi 100 Meter';
+
+  gpsButton.onclick = ()=>{
+
+    startChromeMonitoring(a);
+
+  };
+
+  box.append(gpsButton);
+
+}
   }else box.append('Hanya pencipta rekod boleh menamatkan perjalanan.');
   root.append(box);
  }
@@ -1014,6 +1116,850 @@ if(isSjamAndroid()){
 // FUNGSI ASAL SISTEM SJAM
 // ========================================
 
+// ========================================
+// SJAM - NOTIFIKASI GOOGLE CHROME
+// ========================================
+
+let chromeWatchId = null;
+
+let chromeTrip = null;
+
+let chromeHasExited = false;
+
+let chromeNotified = false;
+
+let chromeSending = false;
+
+let chromeWatchVersion = 0;
+
+let chromeWorker = null;
+
+const chromeStorageKey = 'sjam-chrome-gps-v1';
+
+
+// ========================================
+// PAPAR STATUS GPS
+// ========================================
+
+function chromeGPSStatus(text){
+
+  const box = el('sjamChromeStatus');
+
+  if(box){
+
+    box.textContent = text;
+
+  }
+
+}
+
+
+// ========================================
+// SEDIAKAN SERVICE WORKER
+// ========================================
+
+async function prepareChromeWorker(){
+
+  if(!window.isSecureContext){
+
+    throw new Error(
+      'Website mesti menggunakan HTTPS.'
+    );
+
+  }
+
+  if(!('serviceWorker' in navigator)){
+
+    throw new Error(
+      'Pelayar tidak menyokong Service Worker.'
+    );
+
+  }
+
+  if(!('Notification' in window)){
+
+    throw new Error(
+      'Pelayar tidak menyokong notifikasi.'
+    );
+
+  }
+
+  if(chromeWorker && chromeWorker.active){
+
+    return chromeWorker;
+
+  }
+
+  await navigator.serviceWorker.register(
+
+    './sw.js',
+
+    {scope:'./'}
+
+  );
+
+  chromeWorker = await Promise.race([
+
+    navigator.serviceWorker.ready,
+
+    new Promise((resolve,reject)=>{
+
+      setTimeout(()=>{
+
+        reject(
+          new Error(
+            'Service Worker belum bersedia. Semak sw.js.'
+          )
+        );
+
+      },15000);
+
+    })
+
+  ]);
+
+  return chromeWorker;
+
+}
+
+
+// ========================================
+// MINTA KEBENARAN NOTIFIKASI
+// ========================================
+
+async function allowChromeNotification(){
+
+  if(!('Notification' in window)){
+
+    throw new Error(
+      'Sila gunakan Google Chrome Android.'
+    );
+
+  }
+
+  let permission = Notification.permission;
+
+  if(permission === 'default'){
+
+    permission =
+      await Notification.requestPermission();
+
+  }
+
+  if(permission !== 'granted'){
+
+    throw new Error(
+      'Sila benarkan notifikasi dalam tetapan Chrome.'
+    );
+
+  }
+
+  return prepareChromeWorker();
+
+}
+
+
+// ========================================
+// UJIAN NOTIFIKASI
+// ========================================
+
+async function testChromeNotification(){
+
+  try{
+
+    const registration =
+      await allowChromeNotification();
+
+    await registration.showNotification(
+
+      'SJAM E-BUKU LOG',
+
+      {
+
+        body:
+          'Ujian notifikasi Chrome SJAM berjaya.',
+
+        icon:
+          './app/src/main/res/drawable-nodpi/ic_sjam.png',
+
+        tag:'sjam-test',
+
+        vibrate:[400,200,400],
+
+        data:{
+
+          url:'./'
+
+        }
+
+      }
+
+    );
+
+    chromeGPSStatus(
+      '✅ Notifikasi ujian telah dihantar kepada Chrome.'
+    );
+
+  }catch(error){
+
+    chromeGPSStatus(
+      '❌ '+error.message
+    );
+
+  }
+
+}
+
+
+// ========================================
+// SIMPAN STATUS PEMANTAUAN
+// TANPA MENYIMPAN KOORDINAT STAF
+// ========================================
+
+function saveChromeMonitoring(){
+
+  if(!chromeTrip)return;
+
+  try{
+
+    localStorage.setItem(
+
+      chromeStorageKey,
+
+      JSON.stringify({
+
+        id:chromeTrip.id,
+
+        rev:chromeTrip.rev,
+
+        owner:chromeTrip.owner,
+
+        exited:chromeHasExited,
+
+        notified:chromeNotified
+
+      })
+
+    );
+
+  }catch(error){
+
+    console.warn(error);
+
+  }
+
+}
+
+
+// ========================================
+// SEMAK PERJALANAN MILIK STAF
+// ========================================
+
+function chromeTripIsActive(trip){
+
+  return !!trip && active.some(r=>
+
+    r.id === trip.id &&
+
+    r.rev === trip.rev &&
+
+    r.owner === firebase.auth().currentUser?.uid
+
+  );
+
+}
+
+
+// ========================================
+// HANTAR NOTIFIKASI KETIBAAN
+// ========================================
+
+async function sendChromeArrival(trip,version){
+
+  if(chromeSending || chromeNotified)return;
+
+  if(!chromeTripIsActive(trip))return;
+
+  chromeSending = true;
+
+  try{
+
+    const registration =
+      await prepareChromeWorker();
+
+    if(
+
+      version !== chromeWatchVersion ||
+
+      !chromeTripIsActive(trip) ||
+
+      chromeNotified ||
+
+      Notification.permission !== 'granted'
+
+    ){
+
+      return;
+
+    }
+
+    await registration.showNotification(
+
+      '🚑 SJAM • '+trip.plate,
+
+      {
+
+        body:
+          'Anda telah memasuki kawasan 100 meter '+
+          'dari pejabat SJAM. Sila lengkapkan '+
+          'bacaan meter selepas meletakkan kenderaan.',
+
+        icon:
+          './app/src/main/res/drawable-nodpi/ic_sjam.png',
+
+        tag:'sjam-arrival-'+trip.rev,
+
+        vibrate:[500,250,500,250,500],
+
+        data:{
+
+          url:'./',
+
+          tripId:trip.id,
+
+          rev:trip.rev
+
+        }
+
+      }
+
+    );
+
+    if(version !== chromeWatchVersion)return;
+
+    chromeNotified = true;
+
+    saveChromeMonitoring();
+
+    chromeGPSStatus(
+
+      '✅ '+trip.plate+
+      ' telah memasuki kawasan pejabat.'
+
+    );
+
+    el('gpsInfo').textContent =
+
+      '🚑 '+trip.plate+
+      ' — Sila tekan Sahkan Tiba di Pejabat '+
+      'selepas meletakkan kenderaan.';
+
+    if(chromeWatchId !== null){
+
+      navigator.geolocation.clearWatch(
+        chromeWatchId
+      );
+
+      chromeWatchId = null;
+
+    }
+
+  }catch(error){
+
+    chromeGPSStatus(
+      '❌ Notifikasi gagal: '+error.message
+    );
+
+  }finally{
+
+    if(version === chromeWatchVersion){
+
+      chromeSending = false;
+
+    }
+
+  }
+
+}
+
+
+// ========================================
+// HENTIKAN GPS
+// ========================================
+
+function stopChromeMonitoring(){
+
+  chromeWatchVersion++;
+
+  if(chromeWatchId !== null){
+
+    navigator.geolocation.clearWatch(
+      chromeWatchId
+    );
+
+  }
+
+  chromeWatchId = null;
+
+  chromeTrip = null;
+
+  chromeHasExited = false;
+
+  chromeNotified = false;
+
+  chromeSending = false;
+
+  try{
+
+    localStorage.removeItem(chromeStorageKey);
+
+  }catch(error){
+
+    console.warn(error);
+
+  }
+
+  chromeGPSStatus(
+    'Pemantauan GPS tidak aktif.'
+  );
+
+  el('sjamChromeDistance').textContent =
+
+    '📍 Jarak dari pejabat —';
+
+  el('sjamStopChrome').style.display = 'none';
+
+}
+
+
+// ========================================
+// MULAKAN PEMANTAUAN GPS
+// ========================================
+
+async function startChromeMonitoring(trip,resume=false){
+
+  if(isSjamAndroid())return;
+
+  if(!chromeTripIsActive(trip))return;
+
+  if(!navigator.geolocation){
+
+    chromeGPSStatus(
+      '❌ GPS tidak disokong.'
+    );
+
+    return;
+
+  }
+
+  if(
+
+    chromeTrip &&
+
+    chromeTrip.rev !== trip.rev
+
+  ){
+
+    if(resume)return;
+
+    if(!confirm(
+
+      'Pemantauan '+chromeTrip.plate+
+      ' sedang digunakan. Tukar kepada '+
+      trip.plate+'?'
+
+    ))return;
+
+  }
+
+  const token = ++chromeWatchVersion;
+
+  if(chromeWatchId !== null){
+
+    navigator.geolocation.clearWatch(
+      chromeWatchId
+    );
+
+    chromeWatchId = null;
+
+  }
+
+  try{
+
+    if(resume){
+
+      if(
+
+        !('Notification' in window) ||
+
+        Notification.permission !== 'granted'
+
+      )return;
+
+      await prepareChromeWorker();
+
+    }else{
+
+      await allowChromeNotification();
+
+    }
+
+    if(token !== chromeWatchVersion)return;
+
+    if(!chromeTripIsActive(trip))return;
+
+    let saved = null;
+
+    try{
+
+      saved = JSON.parse(
+
+        localStorage.getItem(chromeStorageKey)
+        || 'null'
+
+      );
+
+    }catch(error){
+
+      console.warn(error);
+
+    }
+
+    const sameTrip = saved &&
+
+      saved.id === trip.id &&
+
+      saved.rev === trip.rev &&
+
+      saved.owner === trip.owner;
+
+    chromeTrip = trip;
+
+    chromeHasExited =
+      sameTrip ? saved.exited === true : false;
+
+    chromeNotified =
+      sameTrip ? saved.notified === true : false;
+
+    chromeSending = false;
+
+    saveChromeMonitoring();
+
+    el('sjamStopChrome').style.display = 'flex';
+
+    if(chromeNotified){
+
+      chromeGPSStatus(
+        '✅ Notifikasi ketibaan sudah dihantar.'
+      );
+
+      return;
+
+    }
+
+    chromeGPSStatus(
+
+      '🟢 GPS aktif untuk '+trip.plate+
+      '. Sedang mendapatkan lokasi…'
+
+    );
+
+    chromeWatchId =
+
+      navigator.geolocation.watchPosition(
+
+        position=>{
+
+          if(token !== chromeWatchVersion)return;
+
+          if(!ready || document.hidden)return;
+
+          if(!chromeTripIsActive(trip)){
+
+            stopChromeMonitoring();
+
+            return;
+
+          }
+
+          const {
+
+            latitude,
+
+            longitude,
+
+            accuracy
+
+          } = position.coords;
+
+          if(
+
+            ![
+
+              latitude,
+
+              longitude,
+
+              accuracy,
+
+              position.timestamp
+
+            ].every(Number.isFinite) ||
+
+            accuracy < 0 ||
+
+            Date.now()-position.timestamp > 30000
+
+          ){
+
+            return;
+
+          }
+
+          const distance = distanceM(
+
+            latitude,
+
+            longitude
+
+          );
+
+          if(!Number.isFinite(distance))return;
+
+          el('sjamChromeDistance').textContent =
+
+            '📍 Jarak dari pejabat: '+
+
+            Math.round(distance).toLocaleString('en-MY')+
+
+            ' meter (±'+
+
+            Math.ceil(accuracy)+' m)';
+
+          // SAHKAN KENDERAAN SUDAH KELUAR
+
+          if(distance-accuracy > office.radius){
+
+            chromeHasExited = true;
+
+            saveChromeMonitoring();
+
+            chromeGPSStatus(
+
+              '🟢 '+trip.plate+
+              ' berada di luar kawasan pejabat.'
+
+            );
+
+            return;
+
+          }
+
+          // ELAKKAN NOTIFIKASI SEMASA BERTOLAK
+
+          if(!chromeHasExited){
+
+            chromeGPSStatus(
+
+              '🟢 GPS aktif — Menunggu kenderaan '+
+              'keluar dari kawasan pejabat.'
+
+            );
+
+            return;
+
+          }
+
+          // PENGESANAN KEMBALI DALAM 100 METER
+
+          if(
+
+            distance+accuracy <= office.radius &&
+
+            !chromeNotified
+
+          ){
+
+            sendChromeArrival(trip,token);
+
+          }else{
+
+            chromeGPSStatus(
+
+              '🟠 Menghampiri kawasan pejabat. '+
+              'Menunggu bacaan GPS yang lebih tepat.'
+
+            );
+
+          }
+
+        },
+
+        error=>{
+
+          if(token !== chromeWatchVersion)return;
+
+          if(error.code === 1){
+
+            chromeGPSStatus(
+
+              '❌ Sila benarkan akses lokasi '+
+              'dalam Google Chrome.'
+
+            );
+
+            if(chromeWatchId !== null){
+
+              navigator.geolocation.clearWatch(
+                chromeWatchId
+              );
+
+              chromeWatchId = null;
+
+            }
+
+          }else{
+
+            chromeGPSStatus(
+
+              '🟠 Sedang menunggu isyarat GPS.'
+
+            );
+
+          }
+
+        },
+
+        {
+
+          enableHighAccuracy:true,
+
+          maximumAge:0,
+
+          timeout:30000
+
+        }
+
+      );
+
+  }catch(error){
+
+    chromeGPSStatus(
+      '❌ '+error.message
+    );
+
+  }
+
+}
+
+
+// ========================================
+// PULIHKAN PEMANTAUAN SELEPAS REFRESH
+// ========================================
+
+function restoreChromeMonitoring(){
+
+  if(isSjamAndroid()){
+
+    el('sjamChromeBox').style.display='none';
+
+    return;
+
+  }
+
+  if(chromeTrip){
+
+    if(!chromeTripIsActive(chromeTrip)){
+
+      stopChromeMonitoring();
+
+    }
+
+    return;
+
+  }
+
+  try{
+
+    const saved = JSON.parse(
+
+      localStorage.getItem(chromeStorageKey)
+      || 'null'
+
+    );
+
+    if(!saved)return;
+
+    const trip = active.find(r=>
+
+      r.id === saved.id &&
+
+      r.rev === saved.rev &&
+
+      r.owner === firebase.auth().currentUser?.uid
+
+    );
+
+    if(trip){
+
+      startChromeMonitoring(trip,true);
+
+    }else{
+
+      localStorage.removeItem(chromeStorageKey);
+
+    }
+
+  }catch(error){
+
+    console.warn(error);
+
+  }
+
+}
+
+
+// ========================================
+// APABILA NOTIFIKASI CHROME DITEKAN
+// ========================================
+
+if('serviceWorker' in navigator){
+
+  navigator.serviceWorker.addEventListener(
+
+    'message',
+
+    event=>{
+
+      if(event.data?.type !== 'SJAM_ARRIVAL')return;
+
+      const trip = active.find(r=>
+
+        r.id === event.data.tripId &&
+
+        r.rev === event.data.rev &&
+
+        r.owner === firebase.auth().currentUser?.uid
+
+      );
+
+      if(!trip)return;
+
+      sjamPendingTripId = trip.id;
+
+      openSjamArrival();
+
+    }
+
+  );
+
+}
+
+
+// ========================================
+// FUNGSI ASAL SJAM
+// ========================================
+
 function showReady(){
  statusMsg('🟢 Sistem Online • Data Ujian Bersama SJAM','#d1e7dd');
 }
@@ -1076,13 +2022,17 @@ async function connectFirebase(){
 
       }
 
-      // DATA FIREBASE TELAH BERSEDIA
+           // DATA FIREBASE TELAH BERSEDIA
 
       sjamTripsLoaded = true;
 
-      // SEMAK NOTIFIKASI KETIBAAN
+      // SEMAK NOTIFIKASI ANDROID
 
       openSjamArrival();
+
+      // SEMAK PEMANTAUAN GOOGLE CHROME
+
+      restoreChromeMonitoring();
 
     }  
   },stop));
