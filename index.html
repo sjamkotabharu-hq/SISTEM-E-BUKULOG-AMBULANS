@@ -1428,38 +1428,82 @@ async function prepareChromeWorker(){
 }
 
 
+
 // ========================================
-// MINTA KEBENARAN NOTIFIKASI
+// SJAM - KEBENARAN NOTIFIKASI CHROME
+// VERSI PEMBAIKAN
 // ========================================
 
 async function allowChromeNotification(){
 
+  if(!window.isSecureContext){
+
+    throw new Error(
+      'Laman SJAM mesti dibuka melalui HTTPS.'
+    );
+
+  }
+
   if(!('Notification' in window)){
 
     throw new Error(
-      'Sila gunakan Google Chrome Android.'
+      'Browser ini tidak menyokong Notification API.'
+    );
+
+  }
+
+  if(!('serviceWorker' in navigator)){
+
+    throw new Error(
+      'Browser ini tidak menyokong Service Worker.'
     );
 
   }
 
   let permission = Notification.permission;
 
+  // Minta kebenaran jika belum ditentukan
   if(permission === 'default'){
 
-    permission =
-      await Notification.requestPermission();
+    try{
+
+      permission =
+        await Notification.requestPermission();
+
+    }catch(error){
+
+      throw new Error(
+        'Chrome gagal memaparkan permintaan kebenaran.'
+      );
+
+    }
 
   }
 
-  if(permission !== 'granted'){
+  // Kebenaran telah ditolak
+  if(permission === 'denied'){
 
     throw new Error(
-      'Sila benarkan notifikasi dalam tetapan Chrome.'
+      'Notifikasi Chrome telah disekat. '+
+      'Buka tetapan laman SJAM dalam Chrome, '+
+      'pilih Permissions > Notifications > Allow, '+
+      'kemudian refresh laman.'
     );
 
   }
 
-  return prepareChromeWorker();
+  // Status kebenaran tidak diketahui
+  if(permission !== 'granted'){
+
+    throw new Error(
+      'Kebenaran notifikasi belum diberikan. '+
+      'Sila semak tetapan Chrome.'
+    );
+
+  }
+
+  // Sediakan Service Worker selepas kebenaran diberikan
+  return await prepareChromeWorker();
 
 }
 
