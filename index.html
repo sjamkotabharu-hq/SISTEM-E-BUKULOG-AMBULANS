@@ -1547,10 +1547,15 @@ async function testChromeNotification(){
   }catch(error){
 
     alert(
-      'Notifikasi telefon tidak dapat dihantar.\n\n'+
-      'GPS akan tetap diaktifkan.'
-    );
-
+  'DIAGNOSTIK NOTIFIKASI SJAM\n\n'+
+  'Kebenaran: '+(
+    'Notification' in window
+      ? Notification.permission
+      : 'Tidak disokong'
+  )+'\n\n'+
+  'Ralat: '+error.message+'\n\n'+
+  'GPS akan tetap diaktifkan.'
+);
     console.warn(error);
 
   }
