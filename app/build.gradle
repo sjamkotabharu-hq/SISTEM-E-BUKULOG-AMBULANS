@@ -37,10 +37,20 @@ android {
 
 dependencies {
 
+    // ANDROID CORE
+
     implementation 'androidx.core:core-ktx:1.15.0'
+
+    // PAPARAN APLIKASI
 
     implementation 'androidx.appcompat:appcompat:1.7.0'
 
+    // GPS DAN GEOFENCING
+
     implementation 'com.google.android.gms:play-services-location:21.3.0'
+
+    // KOMUNIKASI HTML DENGAN ANDROID
+
+    implementation 'androidx.webkit:webkit:1.12.1'
 
 }
