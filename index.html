@@ -668,12 +668,24 @@ function writeDoc(group,id,value,old,skip=false){
   if(skip&&snap.exists)return false;
   if(old){
    if(!snap.exists||snap.data().rev!==old.rev)throw new Error('Rekod telah berubah. Sila buka semula.');
-   if(snap.data().owner!==user.uid)throw new Error('Hanya pencipta rekod boleh mengubah rekod ini.');
-  }else if(snap.exists){
+   // Semua staf yang dibenarkan oleh Firebase
+// boleh edit dan padam rekod perjalanan.
+
+if(group!=='trips' && snap.data().owner!==user.uid){
+  throw new Error(
+    'Hanya pencipta boleh mengubah maklumat kenderaan ini.'
+  );
+} 
+ }else if(snap.exists){
    throw new Error('Rekod ini sudah wujud.');
   }
   if(value){
-   tx.set(ref,{...value,id:id,owner:user.uid,rev:room.collection(group).doc().id});
+   tx.set(ref,{
+  ...value,
+  id:id,
+  owner:old ? (snap.data().owner || user.uid) : user.uid,
+  rev:room.collection(group).doc().id
+});
   }else{
    tx.delete(ref);
   }
