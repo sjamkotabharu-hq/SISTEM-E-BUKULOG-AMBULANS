@@ -1,388 +1,108 @@
-
-<!doctype html><html lang="ms"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>SJAM | Log Kenderaan</title>
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SJAM | Log Kenderaan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f9fb;color:#21394d;font:16px/1.45 system-ui,sans-serif}header{text-align:center;background:linear-gradient(115deg,#dceefa,#e3f3eb);padding:24px 10px}h1{font-size:clamp(23px,4vw,32px);margin:5px 0}header b{letter-spacing:1.5px;color:#38647a;font-size:14px}header span{color:#356651}nav{background:white;padding:10px;border-bottom:1px solid #dae3ea}main,nav div{max-width:980px;margin:auto}main{padding:20px 14px}nav div,.grid,form,.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}nav div{grid-template-columns:repeat(3,1fr);gap:7px}button,input,textarea{font:inherit;border-radius:9px;padding:12px;border:0;min-width:0}button{cursor:pointer;background:#edf3f7;color:#365269;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}button:hover{filter:brightness(.95)}.on,.blue{background:#417895;color:white}.green{background:#437d68;color:white}article,.card{background:white;border:1px solid #dbe4ea;border-radius:16px;padding:20px;box-shadow:0 3px 9px #23476408;margin-bottom:17px}.card{text-align:center;background:#e2f1fb;color:#285a7b;padding:17px 4px;font-size:14px}.card:nth-child(2){background:#e4f3eb;color:#29674e}.card strong{display:block;font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 16px;border-bottom:1px solid #e6edf1;padding-bottom:14px;color:#345b72}small{float:right;background:#e8f3ef;color:#356957;padding:3px 10px;border-radius:20px;font-weight:500}article .card{margin:0;background:#fff2d9;color:#89580c}article .card:last-child{background:#eeeafa;color:#604d90}label{font-size:14px;font-weight:600;min-width:0}input,textarea{display:block;width:100%;border:1px solid #cbd9e2;background:white;color:inherit;margin-top:5px;font-size:16px}textarea{resize:vertical}.wide{grid-column:1/-1}canvas{background:#f7fafc;border:1px dashed #90aabd;touch-action:none;width:100%;height:130px;border-radius:10px}footer{text-align:center;font-size:14px;color:#596e7c}section[hidden]{display:none}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}p{overflow-wrap:anywhere}.danger{color:#a52c37}img{width:160px;display:block}#rows article{margin-top:14px}output{color:#326d58;font-weight:bold}#paper{display:none}
+*{box-sizing:border-box}body{margin:0;background:#f6f9fb;color:#21394d;font:16px/1.45 system-ui,sans-serif}header{text-align:center;background:linear-gradient(115deg,#dceefa,#e3f3eb);padding:24px 10px}h1{font-size:clamp(23px,4vw,32px);margin:5px 0}header b{letter-spacing:1.5px;color:#38647a;font-size:14px}header span{color:#356651}nav{background:white;padding:10px;border-bottom:1px solid #dae3ea}main,nav div{max-width:980px;margin:auto}main{padding:20px 14px}nav div,.grid,form,.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}nav div{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}nav button{min-width:0;font-size:15px}button,input,textarea{font:inherit;border-radius:9px;padding:12px;border:0;min-width:0}button{cursor:pointer;background:#edf3f7;color:#365269;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}button:hover{filter:brightness(.95)}.on,.blue{background:#417895;color:white}.green{background:#437d68;color:white}article,.card{background:white;border:1px solid #dbe4ea;border-radius:16px;padding:20px;box-shadow:0 3px 9px #23476408;margin-bottom:17px}.card{text-align:center;background:#e2f1fb;color:#285a7b;padding:17px 4px;font-size:14px}.card:nth-child(2){background:#e4f3eb;color:#29674e}.card strong{display:block;font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 16px;border-bottom:1px solid #e6edf1;padding-bottom:14px;color:#345b72}small{float:right;background:#e8f3ef;color:#356957;padding:3px 10px;border-radius:20px;font-weight:500}article .card{margin:0;background:#fff2d9;color:#89580c}article .card:last-child{background:#eeeafa;color:#604d90}label{font-size:14px;font-weight:600;min-width:0}input,textarea{display:block;width:100%;border:1px solid #cbd9e2;background:white;color:inherit;margin-top:5px;font-size:16px}textarea{resize:vertical}.wide{grid-column:1/-1}canvas{background:#f7fafc;border:1px dashed #90aabd;touch-action:none;width:100%;height:130px;border-radius:10px}footer{text-align:center;font-size:14px;color:#596e7c}section[hidden]{display:none}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}p{overflow-wrap:anywhere}.danger{color:#a52c37}img{width:160px;display:block}#rows article{margin-top:14px}output{color:#326d58;font-weight:bold}#paper{display:none}
 @media(max-width:600px){nav button{flex-direction:column;font-size:13px;padding:9px 2px;gap:4px}.grid,form{gap:9px}.actions{grid-template-columns:1fr;gap:9px}article{padding:14px}header b{font-size:12px}header span,.card{font-size:13px}main{padding:14px 10px}small{font-size:12px}h2{font-size:16px}input{padding:10px 6px}}
 @page{size:A4 landscape;margin:10mm}@media print{header,nav,main{display:none}#paper{display:block;text-align:center;font-size:11px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid;padding:5px;overflow-wrap:anywhere}tr{break-inside:avoid}img{width:100%}}
-select {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd9e2;
-  border-radius: 9px;
-  background: white;
-  color: inherit;
-  margin-top: 5px;
-  font-family: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-select:focus {
-  outline: none;
-  border-color: #417895;
-  box-shadow: 0 0 0 3px #41789525;
-}
-
-/* MENU UTAMA */
-
-nav div{
-  grid-template-columns:repeat(4,minmax(0,1fr));
-}
-
-nav button{
-  min-width:0;
-  font-size:15px;
-}
-
-/* PENGURUSAN KENDERAAN */
-
-.vehicle-box{
-  background:#f8fbfd;
-  border:1px solid #dbe4ea;
-  border-radius:14px;
-  padding:16px;
-  margin-bottom:14px;
-}
-
-.vehicle-plate{
-  font-size:19px;
-  font-weight:700;
-  color:#285a7b;
-  margin-bottom:10px;
-}
-
-.vehicle-info{
-  font-size:15px;
-  color:#456174;
-  margin-bottom:6px;
-}
-
-.vehicle-buttons{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-top:15px;
-}
-
-.vehicle-edit{
-  background:#e2f1fb;
-  color:#285a7b;
-}
-
-.vehicle-delete{
-  background:#fce4e4;
-  color:#ad3030;
-}
-
-.vehicle-count{
-  background:#e4f3eb;
-  color:#29674e;
-  padding:12px;
-  border-radius:10px;
-  margin-bottom:15px;
-  text-align:center;
-  font-weight:600;
-}
-
-.vehicle-empty{
-  text-align:center;
-  padding:20px;
-  color:#64748b;
-}
-
-select{
-  display:block;
-  width:100%;
-  min-width:0;
-  padding:12px;
-  border:1px solid #cbd9e2;
-  border-radius:9px;
-  background:white;
-  color:#21394d;
-  margin-top:5px;
-  font-family:inherit;
-  font-size:16px;
-}
-
-input[readonly]{
-  background:#edf3f7;
-  color:#345b72;
-}
-
-@media(max-width:700px){
-
-nav div{
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-  }
-
-nav button{
-    font-size:13px;
-    padding:12px 5px;
-  }
-
-}
+select{display:block;width:100%;min-width:0;padding:12px;border:1px solid #cbd9e2;border-radius:9px;background:white;color:#21394d;margin-top:5px;font-family:inherit;font-size:16px;cursor:pointer}
+select:focus{outline:none;border-color:#417895;box-shadow:0 0 0 3px #41789525}
+.vehicle-box{background:#f8fbfd;border:1px solid #dbe4ea;border-radius:14px;padding:16px;margin-bottom:14px}
+.vehicle-plate{font-size:19px;font-weight:700;color:#285a7b;margin-bottom:10px}
+.vehicle-info{font-size:15px;color:#456174;margin-bottom:6px}
+.vehicle-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.vehicle-edit{background:#e2f1fb;color:#285a7b}
+.vehicle-delete{background:#fce4e4;color:#ad3030}
+.vehicle-count{background:#e4f3eb;color:#29674e;padding:12px;border-radius:10px;margin-bottom:15px;text-align:center;font-weight:600}
+.vehicle-empty{text-align:center;padding:20px;color:#64748b}
+input[readonly]{background:#edf3f7;color:#345b72}
+@media(max-width:700px){nav div{grid-template-columns:1fr 1fr;gap:8px}nav button{font-size:13px;padding:12px 5px}}
+#monthlyStats .vehicle-plate{margin:0 0 9px;overflow-wrap:anywhere}
+#monthlyStats .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#monthlyStats .card{min-width:0;overflow-wrap:anywhere}
+#monthlyStats > div + div{border-top:1px solid #e6edf1;margin-top:16px;padding-top:14px}
+#editGPS[hidden],#log [hidden]{display:none}
+#log :disabled{background:#edf3f7;color:#506779;opacity:1}
+#gpsInfo,#notice{font-size:14px;color:#345b72;overflow-wrap:anywhere}
+#ongoing button{width:100%}
+#ongoing b{overflow-wrap:anywhere}
 </style>
-<!-- FIREBASE SDK SJAM -->
-
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
-<header><b>ST. JOHN AMBULANS MALAYSIA</b><h1>Log Kenderaan SJAM</h1><span>Kawasan Kelantan Utara, Kota Bharu</span>
-</header>
-<!-- STATUS FIREBASE -->
-
-<div id="firebaseStatus"
-style="
-text-align:center;
-padding:10px;
-background:#fff3cd;
-color:#856404;
-font-size:14px;
-font-weight:600;
-">
-🟡 Sedang menyambung ke Sistem Anda...
-</div>
-
-<div id="staffUID"
-style="
-display:none;
-text-align:center;
-padding:12px;
-background:#edf3f7;
-color:#345b72;
-font-size:14px;
-overflow-wrap:anywhere;
-">
-</div>
-<nav><div><button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</button><button onclick="go(1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg>Rekod Baharu</button><button onclick="go(2)"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M8 12h9M8 16h9"/></svg>Rekod Disimpan</button>
-
-<button onclick="go(3)">
-  <svg viewBox="0 0 24 24">
-    <path d="M3 17V8h12v9H3z
-    M15 11h4l3 4v2h-7
-    M7 10v5M4.5 12.5h5"/>
-    <circle cx="6" cy="18" r="2"/>
-    <circle cx="18" cy="18" r="2"/>
-  </svg>
-  Pengurusan Kenderaan
-</button>
-
-</div>
-</nav>
-<main><section><div class="grid"><div class="card"><strong id="year"></strong>Rekod tahun ini</div><div class="card"><strong id="day"></strong>Rekod hari ini</div></div>
+</head>
+<body>
+<header><b>ST. JOHN AMBULANS MALAYSIA</b><h1>Log Kenderaan SJAM</h1><span>Kawasan Kelantan Utara, Kota Bharu</span></header>
+<div id="firebaseStatus" style="text-align:center;padding:10px;background:#fff3cd;color:#856404;font-size:14px;font-weight:600;">🟡 Sedang menyambung ke Sistem Anda...</div>
+<div id="staffUID" style="display:none;text-align:center;padding:12px;background:#edf3f7;color:#345b72;font-size:14px;overflow-wrap:anywhere;"></div>
+<nav><div>
+<button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</button>
+<button onclick="go(1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg>Rekod Baharu</button>
+<button onclick="go(2)"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M8 12h9M8 16h9"/></svg>Rekod Disimpan</button>
+<button onclick="go(3)"><svg viewBox="0 0 24 24"><path d="M3 17V8h12v9H3z M15 11h4l3 4v2h-7 M7 10v5M4.5 12.5h5"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Pengurusan Kenderaan</button>
+</div></nav>
+<main>
+<section>
+<div class="grid"><div class="card"><strong id="year"></strong>Rekod tahun ini</div><div class="card"><strong id="day"></strong>Rekod hari ini</div></div>
 <article><h2>Tindakan pantas</h2><div class="actions"><button class="blue" onclick="go(1)">＋ Tambah rekod perjalanan</button><button class="green" onclick="go(2)">Lihat & cari rekod</button></div></article>
-<article><h2><small id="month"></small>Statistik bulanan</h2><div class="grid"><div class="card"><strong id="km"></strong>Jarak (km)</div><div class="card"><strong id="cost"></strong>Jumlah Kos Bahan Api (RM)
-</div>
-</div>
-</article>
-
+<article><h2>Perjalanan sedang berlangsung</h2>
+<div id="ongoing"></div>
+<div id="gpsInfo" role="status"></div></article>
 <article>
-  <h2>Statistik Penggunaan Kenderaan</h2>
-
-<div id="vehicleStats"></div>
-
+  <h2><small id="month"></small>Statistik bulanan</h2>
+  <div id="monthlyStats"></div>
 </article>
-
+<article><h2>Statistik Penggunaan Kenderaan</h2><div id="vehicleStats"></div></article>
 </section>
-<section hidden><article><h2 id="title"></h2><form id="log">
-<label>Jenis Kenderaan
-  <input name="kind"
-  placeholder="Automatik"
-  readonly
-  style="background:#edf3f7;">
-</label>
-<label>No. Pendaftaran
-
-<select
-    name="plate"
-    id="plate"
-    required
-    onchange="autoVehicle()">
-
-<option value="">
-      Pilih No. Pendaftaran
-    </option>
-
-</select>
-
-</label>
+<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice">Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.</p><form id="log">
+<label>Jenis Kenderaan<input name="kind" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
+<label>No. Pendaftaran<select name="plate" id="plate" required onchange="autoVehicle()"><option value="">Pilih No. Pendaftaran</option></select></label>
 <label class="wide">Tarikh perjalanan<input type="date" name="date" required></label>
-<label>Masa dari<input type="time" name="start" required></label><label>Masa hingga<input type="time" name="end" required></label>
-<label>Pemandu<input name="driver" required></label><label>Pembantu (jika ada)<input name="helper"></label>
+<label>Masa dari<input type="time" name="start" required></label>
+<label>Masa hingga<input type="time" name="end" required></label>
+<label>Pemandu<input name="driver" required></label>
+<label>Pembantu (jika ada)<input name="helper"></label>
 <label class="wide">Tujuan dan laluan perjalanan<textarea name="trip" required placeholder="Contoh – Bertugas dari ibu pejabat ke stadium"></textarea></label>
-<label>Meter Sebelum (KM)
-  <input name="before"
-  required
-  type="number"
-  step=".1"
-  min="0"
-  placeholder="Bacaan terakhir">
-
-<span id="meterInfo"
-  style="display:block;
-  font-size:12px;
-  color:#437d68;
-  margin-top:5px;">
-  </span>
-</label>
-<label>Meter selepas (km)
-<input name="after" required type="number" step=".1" min="0"></label>
-<label>Jenis Bahan Api
-  <input name="fuelType"
-  placeholder="Automatik"
-  readonly
-  style="background:#edf3f7;">
-</label>
-
-<label>Kos Bahan Api (RM)
-  <input name="fuel" type="number"
-  step=".01" min="0" value="0">
-</label>
-
-<label class="wide">Jarak Perjalanan
-  <br>
-  <output id="distance">—</output>
-</label>
-<div class="wide">Tandatangan pengguna<canvas width="1200" height="260"></canvas><button type="button" onclick="wipe()">Kosongkan tandatangan</button></div>
-<button type="button" onclick="resetLog();go(0)">Batal</button><button class="blue">Simpan rekod</button></form></article></section>
+<label>Meter Sebelum (KM)<input name="before" required type="number" step=".1" min="0" placeholder="Bacaan terakhir"><span id="meterInfo" style="display:block;font-size:12px;color:#437d68;margin-top:5px;"></span></label>
+<label>Meter selepas (km)<input name="after" required type="number" step=".1" min="0"></label>
+<label>Jenis Bahan Api<input name="fuelType" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
+<label>Kos Bahan Api (RM)<input name="fuel" type="number" step=".01" min="0" value="0"></label>
+<label class="wide">Jarak Perjalanan<br><output id="distance">—</output></label>
+<div class="wide" id="signature">Tandatangan pengguna<canvas width="1200" height="260"></canvas><button type="button" onclick="wipe()">Kosongkan tandatangan</button></div>
+<button type="button" onclick="resetLog();go(0)">Batal</button><button class="blue" id="saveLog">Simpan rekod</button>
+</form></article></section>
 <section hidden><article><h2>Rekod disimpan</h2><div class="actions"><input id="query" type="search" placeholder="Cari nombor plat, nama atau tujuan" oninput="list()"><input id="period" type="month" aria-label="Tapis bulan" oninput="list()"></div><p id="count"></p><button id="printBtn" class="green" onclick="print()">Cetak / Simpan PDF</button></article><div id="rows"></div></section>
-<!-- PENGURUSAN KENDERAAN -->
-
 <section hidden>
-
-<article>
-
-<h2 id="vehicleTitle">
-      Daftar Kenderaan Baharu
-    </h2>
-
+<article><h2 id="vehicleTitle">Daftar Kenderaan Baharu</h2>
 <form id="vehicleForm">
-
-<label>
-        No. Pendaftaran
-
-<input
-          id="vehiclePlate"
-          type="text"
-          placeholder="Contoh: ACS 123"
-          style="text-transform:uppercase;"
-          required>
-
-</label>
-
-<label>
-        Jenis Kenderaan
-
-<select id="vehicleKind" required>
-
-<option value="">
-            Pilih Jenis Kenderaan
-          </option>
-
-<option value="Ambulans">
-            Ambulans
-          </option>
-
-<option value="Van">
-            Van
-          </option>
-
-<option value="Kereta">
-            Kereta
-          </option>
-
-<option value="4x4">
-            4x4
-          </option>
-
-<option value="Motosikal">
-            Motosikal
-          </option>
-
-<option value="Lain-lain">
-            Lain-lain
-          </option>
-
-</select>
-
-</label>
-
-<label>
-        Jenis Bahan Api
-
-<select id="vehicleFuel" required>
-
-<option value="">
-            Pilih Bahan Api
-          </option>
-
-<option value="Petrol">
-            Petrol
-          </option>
-
-<option value="Diesel">
-            Diesel
-          </option>
-
-</select>
-
-</label>
-
-<label>
-        Bacaan Meter Permulaan (KM)
-
-<input
-          id="vehicleMeter"
-          type="number"
-          min="0"
-          step="0.1"
-          placeholder="Contoh: 125680"
-          required>
-
-</label>
-
-<button
-        type="button"
-        onclick="resetVehicleForm()">
-        Batal
-      </button>
-
-<button
-        type="submit"
-        class="green"
-        id="vehicleSaveBtn">
-        ＋ Simpan Kenderaan
-      </button>
-
-</form>
-
-</article>
-
-<article>
-
-<h2>Senarai Kenderaan Berdaftar</h2>
-
-<div
-      id="vehicleCount"
-      class="vehicle-count">
-      Jumlah Kenderaan: 0
-    </div>
-
-<div id="vehicleList"></div>
-
-</article>
-
+<label>No. Pendaftaran<input id="vehiclePlate" type="text" placeholder="Contoh: ACS 123" style="text-transform:uppercase;" required></label>
+<label>Jenis Kenderaan<select id="vehicleKind" required>
+<option value="">Pilih Jenis Kenderaan</option>
+<option value="Ambulans">Ambulans</option>
+<option value="Van">Van</option>
+<option value="Kereta">Kereta</option>
+<option value="4x4">4x4</option>
+<option value="Motosikal">Motosikal</option>
+<option value="Lain-lain">Lain-lain</option>
+</select></label>
+<label>Jenis Bahan Api<select id="vehicleFuel" required>
+<option value="">Pilih Bahan Api</option>
+<option value="Petrol">Petrol</option>
+<option value="Diesel">Diesel</option>
+</select></label>
+<label>Bacaan Meter Permulaan (KM)<input id="vehicleMeter" type="number" min="0" step="0.1" placeholder="Contoh: 125680" required></label>
+<button type="button" onclick="resetVehicleForm()">Batal</button>
+<button type="submit" class="green" id="vehicleSaveBtn">＋ Simpan Kenderaan</button>
+</form></article>
+<article><h2>Senarai Kenderaan Berdaftar</h2>
+<div id="vehicleCount" class="vehicle-count">Jumlah Kenderaan: 0</div>
+<div id="vehicleList"></div></article>
 </section>
 <footer>Rekod anda telah berjaya disimpan.</footer></main><div id="paper"></div>
 <script>
-// ========================================
-// FIREBASE SJAM E-BUKU LOG
-// ========================================
-
 const firebaseConfig = {
   apiKey: "AIzaSyBJpP7O7F8ycZHwD5I3wjsGvR-r4eFXacw",
   authDomain: "sjam-e-buku-log.firebaseapp.com",
@@ -391,7 +111,8 @@ const firebaseConfig = {
   messagingSenderId: "243343739633",
   appId: "1:243343739633:web:05a0780ba01552ebe5f750"
 };
-
+const office={lat:6.0975625,lon:102.2465625,radius:100}; // 36XW+2J Kota Bharu
+let active=[], returning=null, verifiedUntil=0, gpsTimer, requestNo=0;
 let db, room, ready=false, busy=false, page=0, editing=null, editingVehicle=null;
 let data=[], vehicles=[], signed=false, drawing=false, imgVersion=0;
 const el=id=>document.getElementById(id), f=el('log'), v=f.elements;
@@ -411,7 +132,7 @@ const importBtn=document.createElement('button');
 importBtn.type='button';
 importBtn.textContent='Import rekod lama dari pelayar ini';
 importBtn.onclick=importOld;
-importBtn.hidden = true;
+importBtn.hidden=true;
 uidBox.hidden=true;
 uidBox.style.display='none';
 function statusMsg(text,color='#fff3cd'){
@@ -427,25 +148,131 @@ function gate(ok){
 gate(true);
 function go(i){
  if(!ready||busy)return;
+ if(i!==page){requestNo++;el('gpsInfo').textContent=''}
+ if(i!==1 && returning)resetLog();
  page=i;
  sections.forEach((s,j)=>s.hidden=i!==j);
  nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j));
- el('title').textContent=editing?'Edit rekod':'Rekod perjalanan baharu';
+ el('title').textContent=returning?'Tamatkan perjalanan':editing?'Edit rekod':'Rekod perjalanan baharu';
  dashboard();list();scrollTo(0,0);
 }
+const departure=['plate','kind','date','start','driver','helper','trip','before','fuelType'];
+function setMode(){
+ const start=!returning&&!editing;
+ for(const k of departure)v.namedItem(k).disabled=!!returning;
+ for(const k of ['after','end','fuel'])v.namedItem(k).disabled=start;
+ v.after.readOnly=!!editing;
+ v.after.placeholder=start?'GPS pejabat diperlukan':'';
+ el('signature').hidden=start;
+ el('notice').textContent=start?'Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.':returning?'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.':'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
+ el('saveLog').textContent=start?'Mulakan Perjalanan':returning?'Tamatkan & Simpan Perjalanan':'Simpan rekod';
+ el('editGPS').hidden=!editing;
+}
+function distanceM(lat,lon){
+ const rad=Math.PI/180;
+ const h=Math.sin((lat-office.lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(office.lat*rad)*Math.sin((lon-office.lon)*rad/2)**2;
+ return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+async function checkGPS(){
+ if(!window.isSecureContext||!navigator.geolocation)throw Error('Buka laman HTTPS yang membenarkan lokasi telefon.');
+ const p=await new Promise((ok,fail)=>navigator.geolocation.getCurrentPosition(ok,e=>fail(Error(e.code===1?'Benarkan akses lokasi tepat dalam pelayar dan pastikan laman membenarkan GPS.':'Lokasi tidak diperoleh. Hidupkan GPS dan cuba lagi di kawasan terbuka.')),{enableHighAccuracy:true,maximumAge:0,timeout:20000}));
+ const {latitude,longitude,accuracy}=p.coords;
+ if(![latitude,longitude,accuracy,p.timestamp].every(Number.isFinite)||accuracy<0||Date.now()-p.timestamp>30000)throw Error('Bacaan lokasi tidak sah atau sudah luput.');
+ const d=distanceM(latitude,longitude);
+ if(!Number.isFinite(d)||d>office.radius)throw Error('Jarak dari pejabat kira-kira '+Math.round(d)+' m. Sila cuba lagi dalam lingkungan 100 m.');
+ if(d+accuracy>office.radius)throw Error('Lokasi kurang tepat (±'+Math.ceil(accuracy)+' m). Cuba lagi lebih dekat dengan pejabat di kawasan terbuka.');
+}
+function renderActive(){
+ const root=el('ongoing');root.replaceChildren();
+ if(!active.length)root.textContent='Tiada perjalanan sedang berlangsung.';
+ for(const a of active){
+  const box=document.createElement('div');box.className='vehicle-box';
+  box.innerHTML='<b>'+esc(a.plate)+' · Sedang keluar</b><p>'+esc(a.driver)+' · '+esc(a.date)+' · '+esc(a.start)+'</p><p>'+esc(a.trip)+'<br>Meter sebelum '+esc(a.before)+' km</p>';
+  if(a.owner===firebase.auth().currentUser?.uid){
+   const btn=document.createElement('button');btn.className='blue';btn.textContent='Sahkan Tiba di Pejabat';
+   btn.onclick=()=>unlock(a,false);box.append(btn);
+  }else box.append('Hanya pencipta rekod boleh menamatkan perjalanan.');
+  root.append(box);
+ }
+}
+function expireGPS(){
+ verifiedUntil=0;
+ if(editing){v.after.readOnly=true;el('editGPS').hidden=false;return}
+ if(returning){resetLog();go(0);el('gpsInfo').textContent='Sila sahkan semula lokasi pejabat.'}
+}
+async function unlock(a,isEdit){
+ if(busy||!ready)return;
+ const token=++requestNo;
+ const msg=el(isEdit?'notice':'gpsInfo');
+ msg.textContent='Menyemak lokasi telefon…';
+ try{
+  await checkGPS();
+  if(token!==requestNo||!ready||busy||page!==(isEdit?1:0))return;
+  if(isEdit){
+   if(editing!==a)return;
+   el('editGPS').hidden=true;v.after.readOnly=false;
+   msg.textContent='Lokasi disahkan. GPS disemak semula apabila bacaan diubah.';
+  }else{
+   if(!active.some(x=>x.id===a.id&&x.rev===a.rev))throw Error('Rekod telah berubah.');
+   msg.textContent='';resetLog();returning=a;setMode();renderVehicles();choose(a.plate);
+   for(const k of departure)v.namedItem(k).value=a[k]??'';
+     v.end.value=new Date(Date.now()+28800000).toISOString().slice(11,16);
+
+   // Buka Meter Selepas apabila GPS berjaya disahkan
+   v.after.disabled=false;
+   v.after.readOnly=false;
+   v.after.value='';
+   v.after.placeholder='Masukkan bacaan meter terkini';
+
+   calc();
+   go(1); 
+ }
+  clearTimeout(gpsTimer);verifiedUntil=Date.now()+600000;
+  gpsTimer=setTimeout(expireGPS,600000);
+  v.after.focus();
+ }catch(e){if(token===requestNo)msg.textContent=e.message}
+}
+async function finish(a,r){
+ const trips=room.collection('trips'),src=trips.doc(a.id),dst=trips.doc();
+ const uid=firebase.auth().currentUser?.uid;
+ await db.runTransaction(async tx=>{
+  const old=await tx.get(src);
+  if(!uid||!old.exists||old.data().owner!==uid||old.data().status!=='aktif'||old.data().rev!==a.rev)throw Error('Perjalanan telah berubah atau bukan milik anda.');
+  tx.set(dst,{...r,id:dst.id,owner:uid,rev:trips.doc().id});
+  tx.delete(src);
+ });
+}
+
 function dashboard(){
+ renderActive();
  const t=today(), month=data.filter(r=>r.date.startsWith(t.slice(0,7)));
  el('year').textContent=data.filter(r=>r.date.startsWith(t.slice(0,4))).length;
  el('day').textContent=data.filter(r=>r.date===t).length;
  el('month').textContent=new Date(t).toLocaleDateString('ms-MY',{month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
- const groups=new Map();let km=0,sen=0;
+ const groups=new Map();
  for(const r of month){
   const id=plateKey(r.plate), a=groups.get(id)||{plate:r.plate,n:0,k:0,s:0};
   const cost=Math.round(Number(r.fuel||0)*100);
-  a.n++;a.k+=Number(r.km);a.s+=cost;km+=Number(r.km);sen+=cost;
+  a.n++;a.k+=Number(r.km);a.s+=cost;
   groups.set(id,a);
  }
- el('km').textContent=km.toFixed(1);el('cost').textContent=money(sen/100);
+
+ // Satu pasangan kad bagi setiap ambulans berdaftar, termasuk yang belum keluar.
+ const ambulances=new Map();
+ for(const vehicle of vehicles){
+  if(String(vehicle.kind).trim().toLowerCase()==='ambulans'){
+   ambulances.set(plateKey(vehicle.plate),vehicle.plate);
+  }
+ }
+ el('monthlyStats').innerHTML=[...ambulances].map(([id,plate])=>{
+  const stats=groups.get(id)??{k:0,s:0};
+  return '<div><h3 class="vehicle-plate">'+esc(plate)+'</h3>'+
+   '<div class="grid">'+
+   '<div class="card"><strong>'+stats.k.toFixed(1)+'</strong>Jarak (km)</div>'+
+   '<div class="card"><strong>'+money(stats.s/100)+'</strong>Jumlah Kos Bahan Api (RM)</div>'+
+   '</div></div>';
+ }).join('')||'<div class="vehicle-empty">Tiada ambulans berdaftar.</div>';
+
  el('vehicleStats').innerHTML=[...groups.values()].map(a=>
  '<div class="vehicle-box"><b>'+esc(a.plate)+'</b><p>'+a.n+' kali keluar · '+a.k.toFixed(1)+' km · RM '+money(a.s/100)+'</p></div>').join('')||'Tiada perjalanan bulan ini.';
 }
@@ -462,14 +289,20 @@ function renderVehicles(){
  }
  const old=v.plate.value;
  v.plate.replaceChildren(new Option(vehicles.length?'Pilih No. Pendaftaran':'Daftar kenderaan dahulu',''));
- for(const a of vehicles)v.plate.add(new Option(a.plate,a.plate));
+ for(const a of vehicles){
+  const opt=new Option(a.plate,a.plate);
+  if(!editing&&!returning&&active.some(r=>plateKey(r.plate)===plateKey(a.plate))){
+   opt.disabled=true;opt.text+=' (sedang keluar)';
+  }
+  v.plate.add(opt);
+ }
  if(old)choose(old);
- if(!editing && old)autoVehicle();
+ if(!editing && !returning && old)autoVehicle();
 }
 function choose(p){
  const a=vehicles.find(x=>plateKey(x.plate)===plateKey(p));
- if(!a && editing)v.plate.add(new Option(p+' (lama)',p));
- v.plate.value=a?a.plate:editing?p:'';
+ if(!a && (editing||returning))v.plate.add(new Option(p+' (lama)',p));
+ v.plate.value=a?a.plate:(editing||returning)?p:'';
 }
 function buttons(root,edit,del){
  const box=document.createElement('div');box.className='vehicle-buttons';
@@ -491,7 +324,7 @@ function autoVehicle(){
  calc();
 }
 v.plate.onchange=()=>{v.after.value='';autoVehicle()};
-v.date.onchange=v.start.onchange=()=>{if(!editing&&v.plate.value)autoVehicle()};
+v.date.onchange=v.start.onchange=()=>{if(!editing&&!returning&&v.plate.value)autoVehicle()};
 function calc(){
  const a=v.before.value,b=v.after.value;
  v.after.setCustomValidity(b&&+b<+a?'Meter selepas lebih rendah daripada meter sebelum.':'');
@@ -503,9 +336,9 @@ function point(e){const b=c.getBoundingClientRect();return [(e.clientX-b.left)*c
 c.onpointerdown=e=>{imgVersion++;c.setPointerCapture(e.pointerId);drawing=true;ctx.beginPath();ctx.moveTo(...point(e));ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#153856'};
 c.onpointermove=e=>{if(drawing){ctx.lineTo(...point(e));ctx.stroke();signed=true}};
 c.onpointerup=c.onpointercancel=()=>drawing=false;
-function resetLog(){editing=null;f.reset();v.plate.value='';v.date.value=today();el('meterInfo').textContent='';wipe();calc();renderVehicles()}
+function resetLog(){requestNo++;clearTimeout(gpsTimer);verifiedUntil=0;returning=null;editing=null;setMode();f.reset();v.plate.value='';v.date.value=today();el('meterInfo').textContent='';wipe();calc();renderVehicles()}
 function editTrip(r){
- resetLog();editing=r;choose(r.plate);
+ resetLog();editing=r;setMode();renderVehicles();choose(r.plate);
  for(const k of ['kind','date','start','end','driver','helper','trip','before','after','fuelType','fuel'])v.namedItem(k).value=r[k]??'';
  const img=new Image(), n=imgVersion;
  img.onload=()=>{if(n===imgVersion){ctx.drawImage(img,0,0);signed=true}};
@@ -539,76 +372,28 @@ async function run(work,done){
  if(ok&&ready)done();
 }
 function writeDoc(group,id,value,old,skip=false){
-
-  const ref = room.collection(group).doc(id);
-
-  const user = firebase.auth().currentUser;
-
-  if(!user || !ready){
-    throw new Error('Firebase belum bersedia.');
+ const ref=room.collection(group).doc(id);
+ const user=firebase.auth().currentUser;
+ if(!user||!ready)throw new Error('Firebase belum bersedia.');
+ return db.runTransaction(async tx=>{
+  const snap=await tx.get(ref);
+  if(skip&&snap.exists)return false;
+  if(old){
+   if(!snap.exists||snap.data().rev!==old.rev)throw new Error('Rekod telah berubah. Sila buka semula.');
+   if(snap.data().owner!==user.uid)throw new Error('Hanya pencipta rekod boleh mengubah rekod ini.');
+  }else if(snap.exists){
+   throw new Error('Rekod ini sudah wujud.');
   }
-
-  return db.runTransaction(async tx=>{
-
-    const snap = await tx.get(ref);
-
-    if(skip && snap.exists){
-      return false;
-    }
-
-    if(old){
-
-      if(!snap.exists ||
-         snap.data().rev !== old.rev){
-
-        throw new Error(
-          'Rekod telah berubah. Sila buka semula.'
-        );
-
-      }
-
-      if(snap.data().owner !== user.uid){
-
-        throw new Error(
-          'Hanya pencipta rekod boleh mengubah rekod ini.'
-        );
-
-      }
-
-    }else if(snap.exists){
-
-      throw new Error(
-        'Rekod ini sudah wujud.'
-      );
-
-    }
-
-    if(value){
-
-      tx.set(ref,{
-
-        ...value,
-
-        id:id,
-
-        owner:user.uid,
-
-        rev:room.collection(group).doc().id
-
-      });
-
-    }else{
-
-      tx.delete(ref);
-
-    }
-
-    return true;
-
-  });
-
+  if(value){
+   tx.set(ref,{...value,id:id,owner:user.uid,rev:room.collection(group).doc().id});
+  }else{
+   tx.delete(ref);
+  }
+  return true;
+ });
 }
 function removeItem(group,r){
+ if(group==='vehicles'&&active.some(x=>plateKey(x.plate)===plateKey(r.plate)))return alert('Tamatkan perjalanan dahulu.');
  if(!confirm('Padam '+r.plate+' daripada senarai ini untuk semua staf?'))return;
  run(()=>writeDoc(group,r.id,null,r),()=>{
   if(group==='vehicles'&&editingVehicle?.id===r.id)resetVehicleForm();
@@ -625,13 +410,36 @@ vf.onsubmit=e=>{
 };
 f.onsubmit=e=>{
  e.preventDefault();
+ if(!ready||busy)return;
+ if(!editing&&!returning){
+  const start=Object.fromEntries(new FormData(f));
+  if(![start.plate,start.kind,start.driver,start.trip,start.date,start.start,start.before].every(x=>x?.trim()))return alert('Lengkapkan maklumat keluar.');
+  const id='aktif-'+plateKey(start.plate);
+  if(active.some(r=>r.id===id))return alert('Kenderaan ini sedang keluar.');
+  run(()=>writeDoc('trips',id,{...start,status:'aktif',after:'',end:'',fuel:'0',km:0,sig:''},null),()=>{resetLog();go(0)});
+  return;
+ }
  if(!signed)return alert('Sila tandatangan dahulu.');
  const r=Object.fromEntries(new FormData(f));
+ if(returning){
+  if(Date.now()>=verifiedUntil)return expireGPS();
+  for(const key of departure)r[key]=returning[key]??'';
+ }
  if(![r.kind,r.driver,r.trip,r.plate].every(s=>s?.trim()))return alert('Lengkapkan maklumat perjalanan.');
  r.km=+(r.after-r.before).toFixed(1);r.sig=c.toDataURL('image/png');
  if(r.sig.length>900000)return alert('Tandatangan terlalu besar. Sila tandatangan semula.');
- const id=editing?.id||room.collection('trips').doc().id;
- run(()=>writeDoc('trips',id,r,editing),()=>{resetLog();el('query').value=el('period').value='';go(2)});
+ if(returning){
+  const current=returning;
+  return run(async()=>{
+   try{await checkGPS()}catch(err){expireGPS();throw err}
+   if(returning!==current)throw new Error('Sahkan semula lokasi.');
+   await finish(current,r);
+  },()=>{resetLog();el('query').value=el('period').value='';go(2)});
+ }
+ const changed=Number(r.after)!==Number(editing.after);
+ if(changed&&(v.after.readOnly||Date.now()>=verifiedUntil))return alert('Sahkan lokasi semula dahulu.');
+ const id=editing.id;
+ run(async()=>{if(changed){try{await checkGPS()}catch(e){expireGPS();throw e}}await writeDoc('trips',id,r,editing)},()=>{resetLog();el('query').value=el('period').value='';go(2)});
 };
 async function importOld(){
  let added=0,skipped=0;
@@ -653,12 +461,7 @@ async function importOld(){
  }catch(e){alert(e.message)}
 }
 function showReady(){
-
-  statusMsg(
-    '🟢 Sistem Online • Data Ujian Bersama SJAM',
-    '#d1e7dd'
-  );
-
+ statusMsg('🟢 Sistem Online • Data Ujian Bersama SJAM','#d1e7dd');
 }
 async function connectFirebase(){
  const stops=[], loaded=new Set();
@@ -668,13 +471,13 @@ async function connectFirebase(){
   statusMsg('Akses terhenti. Semak pautan, internet dan Rules. '+(e.code||e.message),'#f8d7da');
  }
  try{
-    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   const auth=firebase.auth();db=firebase.firestore();
   const user=await new Promise((resolve,reject)=>{
    const off=auth.onAuthStateChanged(u=>{off();resolve(u)},reject);
   });
   if(!user)await auth.signInAnonymously();
-  room = db.collection('demo').doc('sjam');
+  room=db.collection('demo').doc('sjam');
   statusMsg('Memuatkan data bersama SJAM…');
   for(const group of ['vehicles','trips']){
    stops.push(room.collection(group).onSnapshot({includeMetadataChanges:true},snap=>{
@@ -687,8 +490,15 @@ async function connectFirebase(){
     if(group==='vehicles'){
      vehicles=rows;renderVehicles();
     }else{
-     data=rows.sort((a,b)=>legs(b).localeCompare(legs(a)));
-     if(!editing&&v.plate.value&&!v.after.value)autoVehicle();
+     active=rows.filter(r=>r.status==='aktif');
+     data=rows.filter(r=>r.status!=='aktif').sort((a,b)=>legs(b).localeCompare(legs(a)));
+     if(returning&&!busy&&!active.some(a=>a.id===returning.id&&a.rev===returning.rev)){resetLog();go(0)}
+     for(const opt of v.plate.options){
+      if(!opt.value)continue;
+      opt.disabled=!editing&&!returning&&active.some(r=>plateKey(r.plate)===plateKey(opt.value));
+      opt.text=opt.value+(opt.disabled?' (sedang keluar)':'');
+     }
+     if(!editing&&!returning&&v.plate.value&&!v.after.value)autoVehicle();
     }
     loaded.add(group);
     if(loaded.size===2){
@@ -699,10 +509,12 @@ async function connectFirebase(){
   }
  }catch(e){stop(e)}
 }
-resetLog();
+gate(false);resetLog();
 sections.forEach((s,i)=>s.hidden=i!==0);
 nav.querySelector('button').classList.add('on');
 connectFirebase();
-
 </script>
+</body>
 </html>
+
+
