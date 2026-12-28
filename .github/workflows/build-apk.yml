@@ -52,7 +52,7 @@ jobs:
       # LANGKAH 4
       # SEDIAKAN ANDROID SDK
 
-           - name: Setup Android SDK
+                - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK Packages
@@ -114,3 +114,4 @@ jobs:
           path: output/SJAM-E-BUKU-LOG.apk
           if-no-files-found: error
           retention-days: 30
+
