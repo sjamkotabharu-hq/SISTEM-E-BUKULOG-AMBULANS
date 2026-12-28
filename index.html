@@ -844,13 +844,64 @@ function removeItem(group,r){
   if(group==='trips'&&editing?.id===r.id)resetLog();
  });
 }
-vf.onsubmit=e=>{
- e.preventDefault();
- const plate=el('vehiclePlate').value.trim().toUpperCase().replace(/\s+/g,' ');
- const id=plateKey(plate);
- if(!/^[A-Z0-9-]{1,32}$/.test(id))return alert('Semak nombor plat. Guna huruf, angka, ruang atau sempang.');
- const r={plate,kind:el('vehicleKind').value,fuel:el('vehicleFuel').value,meter:Number(el('vehicleMeter').value)};
- run(()=>writeDoc('vehicles',id,r,editingVehicle),()=>{resetVehicleForm();alert('✅ Maklumat kenderaan anda telah berjaya disimpan di dalam sistem.')};
+// ========================================
+// SJAM - SIMPAN MAKLUMAT KENDERAAN
+// ========================================
+
+vf.onsubmit = e => {
+
+  e.preventDefault();
+
+  const plate = el('vehiclePlate')
+    .value
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g,' ');
+
+  const id = plateKey(plate);
+
+  if(!/^[A-Z0-9-]{1,32}$/.test(id)){
+
+    return alert(
+      'Semak nombor plat. Guna huruf, angka, ruang atau sempang.'
+    );
+
+  }
+
+  const r = {
+
+    plate:plate,
+
+    kind:el('vehicleKind').value,
+
+    fuel:el('vehicleFuel').value,
+
+    meter:Number(el('vehicleMeter').value)
+
+  };
+
+  run(
+
+    ()=>writeDoc(
+      'vehicles',
+      id,
+      r,
+      editingVehicle
+    ),
+
+    ()=>{
+
+      resetVehicleForm();
+
+      alert(
+        '✅ Maklumat kenderaan anda telah berjaya disimpan di dalam sistem.'
+      );
+
+    }
+
+  );
+
+};
 f.onsubmit=e=>{
  e.preventDefault();
  if(!ready||busy)return;
