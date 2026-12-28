@@ -1513,6 +1513,7 @@ async function allowChromeNotification(){
 // ========================================
 
 
+
 async function testChromeNotification(){
 
   try{
@@ -1521,35 +1522,43 @@ async function testChromeNotification(){
       await allowChromeNotification();
 
     await registration.showNotification(
+
       'SJAM E-BUKU LOG',
+
       {
+
         body:'Ujian notifikasi Chrome SJAM berjaya.',
+
         icon:'./app/src/main/res/drawable-nodpi/ic_sjam.png',
+
         tag:'sjam-test',
-        vibrate:[400,200,400],
-        data:{url:'./'}
+
+        renotify:true,
+
+        silent:false,
+
+        vibrate:[500,200,500],
+
+        data:{
+          url:'./'
+        }
+
       }
+
     );
 
     chromeGPSStatus(
-      '✅ Notifikasi ujian telah dihantar kepada Chrome.'
+      '✅ Notifikasi ujian telah dihantar. '+
+      'Semak panel notifikasi telefon.'
     );
 
   }catch(error){
 
     chromeGPSStatus(
-      '⚠️ Notifikasi Chrome tidak tersedia. '+
-      'GPS masih boleh diaktifkan. '+
-      'Peringatan alternatif akan dipaparkan dalam SJAM.'
+      '❌ Notifikasi sistem gagal: '+error.message
     );
 
-    console.warn(error);
-
-    alert(
-      '🔔 UJIAN PERINGATAN SJAM\n\n'+
-      'Popup alternatif berjaya dipaparkan.\n\n'+
-      'Ini bukan notifikasi sistem Chrome.'
-    );
+    console.error(error);
 
   }
 
