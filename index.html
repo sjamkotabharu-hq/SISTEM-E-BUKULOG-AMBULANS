@@ -1514,7 +1514,10 @@ async function allowChromeNotification(){
 
 
 
+
 async function testChromeNotification(){
+
+  // HANTAR NOTIFIKASI UJIAN
 
   try{
 
@@ -1526,41 +1529,105 @@ async function testChromeNotification(){
       'SJAM E-BUKU LOG',
 
       {
-
-        body:'Ujian notifikasi Chrome SJAM berjaya.',
-
+        body:'Notifikasi ujian SJAM berjaya.',
         icon:'./app/src/main/res/drawable-nodpi/ic_sjam.png',
-
         tag:'sjam-test',
-
         renotify:true,
-
         silent:false,
-
         vibrate:[500,200,500],
-
-        data:{
-          url:'./'
-        }
-
+        data:{url:'./'}
       }
 
     );
 
     chromeGPSStatus(
-      '✅ Notifikasi ujian telah dihantar. '+
-      'Semak panel notifikasi telefon.'
+      '✅ Notifikasi ujian telah dihantar.'
     );
 
   }catch(error){
 
-    chromeGPSStatus(
-      '❌ Notifikasi sistem gagal: '+error.message
+    alert(
+      'Notifikasi telefon tidak dapat dihantar.\n\n'+
+      'GPS akan tetap diaktifkan.'
     );
 
-    console.error(error);
+    console.warn(error);
 
   }
+
+  // SEMAK PERJALANAN AKTIF
+
+  const trips = active.filter(
+    r => r.status === 'aktif'
+  );
+
+  if(!trips.length){
+
+    chromeGPSStatus(
+      'Tiada perjalanan aktif untuk dipantau.'
+    );
+
+    return;
+
+  }
+
+  let trip = null;
+
+  // KEKALKAN KENDERAAN YANG SEDANG DIPANTAU
+
+  if(chromeTripIsActive(chromeTrip)){
+
+    trip = chromeTrip;
+
+  }else if(trips.length === 1){
+
+    trip = trips[0];
+
+  }else{
+
+    const pilihan = prompt(
+      'Pilih kenderaan untuk dipantau:\n\n'+
+      trips.map(
+        (r,i)=>(i+1)+'. '+r.plate
+      ).join('\n')+
+      '\n\nMasukkan nombor pilihan:'
+    );
+
+    if(pilihan === null)return;
+
+    trip = trips[Number(pilihan)-1];
+
+    if(!trip){
+
+      alert('Pilihan kenderaan tidak sah.');
+
+      return;
+
+    }
+
+  }
+
+  // ELAKKAN PEMANTAUAN BERGANDA
+
+  if(
+    chromeTripIsActive(chromeTrip) &&
+    chromeTrip.rev === trip.rev &&
+    chromeWatchId !== null
+  ){
+
+    return;
+
+  }
+
+  if(chromeTrip && !chromeTripIsActive(chromeTrip)){
+
+    stopChromeMonitoring();
+
+  }
+
+  // AKTIFKAN GPS 100 METER SECARA AUTOMATIK
+
+  await startChromeMonitoring(trip,true);
 
 }
 
