@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- KEBENARAN INTERNET -->
+
+    <uses-permission
+        android:name="android.permission.INTERNET" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+
+    <!-- KEBENARAN GPS -->
+
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+
+    <!-- GPS LATAR BELAKANG -->
+
+    <uses-permission
+        android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+
+    <!-- NOTIFIKASI TELEFON -->
+
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS" />
+
+
+    <!-- GETARAN TELEFON -->
+
+    <uses-permission
+        android:name="android.permission.VIBRATE" />
+
+
+    <!-- APLIKASI SJAM -->
+
+    <application
+
+        android:allowBackup="false"
+
+        android:label="SJAM E-BUKU LOG"
+
+        android:supportsRtl="true"
+
+        android:usesCleartextTraffic="false"
+
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+
+        <!-- HALAMAN UTAMA APLIKASI -->
+
+        <activity
+
+            android:name=".MainActivity"
+
+            android:exported="true"
+
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+
+                <action
+                    android:name="android.intent.action.MAIN" />
+
+                <category
+                    android:name="android.intent.category.LAUNCHER" />
+
+            </intent-filter>
+
+        </activity>
+
+
+        <!-- PENERIMA NOTIFIKASI GPS 100 METER -->
+
+        <receiver
+
+            android:name=".GeofenceReceiver"
+
+            android:enabled="true"
+
+            android:exported="false" />
+
+
+    </application>
+
+</manifest>
