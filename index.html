@@ -189,13 +189,25 @@ input[readonly]{background:#edf3f7;color:#345b72}
 
 }
 </style>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+
+<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+
+<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <header><b>ST. JOHN AMBULANS MALAYSIA</b><h1>Log Kenderaan SJAM</h1><span>Kawasan Kelantan Utara, Kota Bharu</span></header>
-<div id="firebaseStatus" style="text-align:center;padding:10px;background:#fff3cd;color:#856404;font-size:14px;font-weight:600;">🟡 Sedang menyambung ke Sistem Anda...</div>
+<div id="firebaseStatus"
+role="status"
+style="
+display:none;
+text-align:center;
+padding:10px;
+background:#d1e7dd;
+color:#21394d;
+font-size:14px;
+font-weight:600;">
+</div>
 <div id="staffUID" style="display:none;text-align:center;padding:12px;background:#edf3f7;color:#345b72;font-size:14px;overflow-wrap:anywhere;"></div>
 <nav><div>
 <button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</button>
@@ -205,7 +217,25 @@ input[readonly]{background:#edf3f7;color:#345b72}
 </div></nav>
 <main>
 <section>
-<div class="grid"><div class="card"><strong id="year"></strong>Rekod tahun ini</div><div class="card"><strong id="day"></strong>Rekod hari ini</div></div>
+<div class="grid">
+
+  <div class="card">
+
+    <strong id="year">—</strong>
+
+    Rekod tahun ini
+
+  </div>
+
+  <div class="card">
+
+    <strong id="day">—</strong>
+
+    Rekod hari ini
+
+  </div>
+
+</div>
 <article><h2>Tindakan pantas</h2><div class="actions"><button class="blue" onclick="go(1)">＋ Tambah rekod perjalanan</button><button class="green" onclick="go(2)">Lihat & cari rekod</button></div></article>
 <article><h2>Perjalanan sedang berlangsung</h2>
 <div id="ongoing"></div>
@@ -285,7 +315,7 @@ margin-top:15px;
 </article>
 <article><h2>Statistik Penggunaan Kenderaan</h2><div id="vehicleStats"></div></article>
 </section>
-<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice">Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.</p><form id="log">
+<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice">Isi maklumat keluar dahulu. Selepas kembali di base, mana-mana staf boleh mengesahkan ketibaan menggunakan telefon masing-masing dalam lingkungan 100 meter dari pejabat. Koordinat telefon tidak disimpan.</p><form id="log">
 <label>Jenis Kenderaan<input name="kind" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
 <label>No. Pendaftaran<select name="plate" id="plate" required onchange="autoVehicle()"><option value="">Pilih No. Pendaftaran</option></select></label>
 <label class="wide">Tarikh perjalanan<input type="date" name="date" required></label>
@@ -390,17 +420,52 @@ importBtn.onclick=importOld;
 importBtn.hidden=true;
 uidBox.hidden=true;
 uidBox.style.display='none';
+// ========================================
+// SJAM - PAPAR DASHBOARD TERUS
+// ========================================
+
+let sjamFirstLoad = true;
+
 function statusMsg(text,color='#fff3cd'){
- statusBox.textContent=text;
- statusBox.style.background=color;
- statusBox.style.color='#21394d';
+
+  // Sembunyikan mesej loading permulaan
+  if(
+    sjamFirstLoad &&
+    color === '#fff3cd'
+  ){
+    return;
+  }
+
+  statusBox.style.display = 'block';
+  statusBox.textContent = text;
+  statusBox.style.background = color;
+  statusBox.style.color = '#21394d';
+
 }
+
 function gate(ok){
- ready=ok;
- main.style.display=nav.style.display=ok?'':'none';
- if(!ok) el('paper').replaceChildren();
+
+  ready = ok;
+
+  // Dashboard terus kelihatan
+  main.style.display = '';
+  nav.style.display = '';
+
+  // Elakkan tindakan sebelum data bersedia
+  main.inert = !ok || busy;
+  nav.inert = !ok || busy;
+
+  if(ok){
+
+    sjamFirstLoad = false;
+
+  }else{
+
+    el('paper').replaceChildren();
+
+  }
+
 }
-gate(true);
 function go(i){
  if(!ready||busy)return;
  if(i!==page){requestNo++;el('gpsInfo').textContent=''}
@@ -443,7 +508,7 @@ function renderActive(){
  for(const a of active){
   const box=document.createElement('div');box.className='vehicle-box';
   box.innerHTML='<b>'+esc(a.plate)+' · Sedang keluar</b><p>'+esc(a.driver)+' · '+esc(a.date)+' · '+esc(a.start)+'</p><p>'+esc(a.trip)+'<br>Meter sebelum '+esc(a.before)+' km</p>';
-  if(a.owner===firebase.auth().currentUser?.uid){
+  if(a.status === 'aktif'){
    const btn=document.createElement('button');btn.className='blue';btn.textContent='Sahkan Tiba di Pejabat';
    // BUTANG ASAL SAHKAN TIBA
 
@@ -479,7 +544,7 @@ if(!isSjamAndroid()){
   box.append(gpsButton);
 
 }
-  }else box.append('Hanya pencipta rekod boleh menamatkan perjalanan.');
+  }
   root.append(box);
  }
 }
@@ -520,17 +585,96 @@ async function unlock(a,isEdit){
   v.after.focus();
  }catch(e){if(token===requestNo)msg.textContent=e.message}
 }
-async function finish(a,r){
- const trips=room.collection('trips'),src=trips.doc(a.id),dst=trips.doc();
- const uid=firebase.auth().currentUser?.uid;
- await db.runTransaction(async tx=>{
-  const old=await tx.get(src);
-  if(!uid||!old.exists||old.data().owner!==uid||old.data().status!=='aktif'||old.data().rev!==a.rev)throw Error('Perjalanan telah berubah atau bukan milik anda.');
-  tx.set(dst,{...r,id:dst.id,owner:uid,rev:trips.doc().id});
-  tx.delete(src);
- });
-}
+// ========================================
+// SJAM - TAMATKAN PERJALANAN SEMUA TELEFON
+// ========================================
 
+async function finish(a,r){
+
+  const trips = room.collection('trips');
+
+  const src = trips.doc(a.id);
+
+  const uid = firebase.auth().currentUser?.uid;
+
+  if(!uid){
+    throw new Error('Firebase belum bersedia.');
+  }
+
+  if(!a.rev || !/^[A-Za-z0-9]{20}$/.test(a.rev)){
+    throw new Error('ID perjalanan tidak sah.');
+  }
+
+  const dst = trips.doc(a.rev);
+
+  const newRev = trips.doc().id;
+
+  await db.runTransaction(async tx=>{
+
+    const old = await tx.get(src);
+
+    if(!old.exists){
+
+      throw new Error(
+        'Perjalanan ini telah ditamatkan oleh staf lain.'
+      );
+
+    }
+
+    const current = old.data();
+
+    if(
+      current.status !== 'aktif' ||
+      current.rev !== a.rev
+    ){
+
+      throw new Error(
+        'Rekod perjalanan telah berubah. Sila buka semula.'
+      );
+
+    }
+
+    const completed = await tx.get(dst);
+
+    if(completed.exists){
+
+      throw new Error(
+        'Perjalanan ini sudah disimpan.'
+      );
+
+    }
+
+    // Simpan rekod perjalanan selesai
+
+    tx.set(dst,{
+
+      ...r,
+
+      id:dst.id,
+
+      owner:uid,
+
+      startedBy:current.owner,
+
+      finishedBy:uid,
+
+      sourceTripId:src.id,
+
+      sourceRev:current.rev,
+
+      status:'selesai',
+
+      rev:newRev
+
+    });
+
+    // Buang rekod aktif selepas rekod selesai disediakan
+
+    tx.delete(src);
+
+  });
+
+}
 function dashboard(){
  renderActive();
  const t=today(), month=data.filter(r=>r.date.startsWith(t.slice(0,7)));
@@ -954,11 +1098,10 @@ function openSjamArrival(){
 
   const trip = active.find(
 
-    r => r.id === sjamPendingTripId &&
-         r.owner === firebase.auth().currentUser?.uid
+  r => r.id === sjamPendingTripId &&
+       r.status === 'aktif'
 
-  );
-
+);
   if(!trip){
 
     sjamPendingTripId = null;
@@ -1367,6 +1510,10 @@ function saveChromeMonitoring(){
 // SEMAK PERJALANAN MILIK STAF
 // ========================================
 
+// ========================================
+// SEMAK PERJALANAN AKTIF SEMUA TELEFON
+// ========================================
+
 function chromeTripIsActive(trip){
 
   return !!trip && active.some(r=>
@@ -1375,12 +1522,11 @@ function chromeTripIsActive(trip){
 
     r.rev === trip.rev &&
 
-    r.owner === firebase.auth().currentUser?.uid
+    r.status === 'aktif'
 
   );
 
 }
-
 
 // ========================================
 // HANTAR NOTIFIKASI KETIBAAN
@@ -1904,14 +2050,13 @@ function restoreChromeMonitoring(){
 
     const trip = active.find(r=>
 
-      r.id === saved.id &&
+  r.id === saved.id &&
 
-      r.rev === saved.rev &&
+  r.rev === saved.rev &&
 
-      r.owner === firebase.auth().currentUser?.uid
+  r.status === 'aktif'
 
-    );
-
+);
     if(trip){
 
       startChromeMonitoring(trip,true);
@@ -1947,14 +2092,13 @@ if('serviceWorker' in navigator){
 
       const trip = active.find(r=>
 
-        r.id === event.data.tripId &&
+  r.id === event.data.tripId &&
 
-        r.rev === event.data.rev &&
+  r.rev === event.data.rev &&
 
-        r.owner === firebase.auth().currentUser?.uid
+  r.status === 'aktif'
 
-      );
-
+);
       if(!trip)return;
 
       sjamPendingTripId = trip.id;
@@ -2051,10 +2195,75 @@ async function connectFirebase(){
   }
  }catch(e){stop(e)}
 }
-gate(false);resetLog();
-sections.forEach((s,i)=>s.hidden=i!==0);
-nav.querySelector('button').classList.add('on');
-connectFirebase();
+// ========================================
+// SJAM - PAPAR DASHBOARD SERTA-MERTA
+// ========================================
+
+gate(false);
+
+resetLog();
+
+// Paparkan Dashboard
+sections.forEach((s,i)=>{
+
+  s.hidden = i !== 0;
+
+});
+
+nav.querySelector('button')
+  .classList.add('on');
+
+// Paparan sementara statistik
+el('year').textContent = '—';
+el('day').textContent = '—';
+
+// Maklumkan jika sambungan terlalu lambat
+setTimeout(()=>{
+
+  if(
+    !ready &&
+    sjamFirstLoad &&
+    statusBox.style.display === 'none'
+  ){
+
+    statusMsg(
+      '🟠 Sambungan perlahan. Semak internet anda.',
+      '#ffe5b4'
+    );
+
+  }
+
+},10000);
+
+// Sambungkan Firebase selepas skrip bersedia
+window.addEventListener(
+
+  'DOMContentLoaded',
+
+  function(){
+
+    if(
+      typeof firebase === 'undefined' ||
+      typeof firebase.auth !== 'function' ||
+      typeof firebase.firestore !== 'function'
+    ){
+
+      statusMsg(
+        '🔴 Firebase gagal dimuatkan. Sila refresh.',
+        '#f8d7da'
+      );
+
+      return;
+
+    }
+
+    connectFirebase();
+
+  },
+
+  {once:true}
+
+);
 </script>
 <!-- =====================================
      SJAM - POPUP PILIH MASA
