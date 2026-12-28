@@ -20,3 +20,5 @@ dependencyResolutionManagement {
 rootProject.name = "SJAM E-BUKU LOG"
 
 include ':app'
+
+project(':app').projectDir = file('../app')
