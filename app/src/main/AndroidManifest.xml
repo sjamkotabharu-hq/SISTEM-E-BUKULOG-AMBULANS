@@ -40,11 +40,15 @@
 
     <!-- APLIKASI SJAM -->
 
-    <application
+        <application
 
         android:allowBackup="false"
 
         android:label="SJAM E-BUKU LOG"
+
+        android:icon="@drawable/ic_sjam"
+
+        android:roundIcon="@drawable/ic_sjam"
 
         android:supportsRtl="true"
 
