@@ -602,7 +602,57 @@ f.onsubmit=e=>{
   if(![start.plate,start.kind,start.driver,start.trip,start.date,start.start,start.before].every(x=>x?.trim()))return alert('Lengkapkan maklumat keluar.');
   const id='aktif-'+plateKey(start.plate);
   if(active.some(r=>r.id===id))return alert('Kenderaan ini sedang keluar.');
-  run(()=>writeDoc('trips',id,{...start,status:'aktif',after:'',end:'',fuel:'0',km:0,sig:''},null),()=>{resetLog();go(0)});
+   run(
+
+    ()=>writeDoc(
+
+      'trips',
+
+      id,
+
+      {
+
+        ...start,
+
+        status:'aktif',
+
+        after:'',
+
+        end:'',
+
+        fuel:'0',
+
+        km:0,
+
+        sig:''
+
+      },
+
+      null
+
+    ),
+
+    ()=>{
+
+      // AKTIFKAN GPS ANDROID
+
+      startSjamGPS(
+
+        id,
+
+        start.plate
+
+      );
+
+      // KEKALKAN FUNGSI ASAL
+
+      resetLog();
+
+      go(0);
+
+    }
+
+  );
   return;
  }
  if(!signed)return alert('Sila tandatangan dahulu.');
@@ -619,7 +669,13 @@ f.onsubmit=e=>{
   return run(async()=>{
    try{await checkGPS()}catch(err){expireGPS();throw err}
    if(returning!==current)throw new Error('Sahkan semula lokasi.');
+     // SIMPAN REKOD PERJALANAN DALAM FIREBASE
+
    await finish(current,r);
+
+   // HENTIKAN PEMANTAUAN GPS ANDROID
+
+   stopSjamGPS(current.id);
   },()=>{resetLog();el('query').value=el('period').value='';go(2)});
  }
  const changed=Number(r.after)!==Number(editing.after);
@@ -646,6 +702,318 @@ async function importOld(){
   },()=>alert(added+' diimport, '+skipped+' ID sedia ada dilangkau. Salinan asal dikekalkan.'));
  }catch(e){alert(e.message)}
 }
+// ========================================
+// SJAM - KOMUNIKASI GPS ANDROID
+// ========================================
+
+let sjamPendingTripId = null;
+
+let sjamTripsLoaded = false;
+
+let sjamGpsRequest = null;
+
+
+// SEMAK SAMA ADA DALAM APLIKASI ANDROID
+
+function isSjamAndroid(){
+
+  return (
+    typeof window.SJAMAndroid !== 'undefined' &&
+    typeof window.SJAMAndroid.postMessage === 'function'
+  );
+
+}
+
+
+// HANTAR ARAHAN KEPADA ANDROID
+
+function sendSjamAndroid(action,tripId='',plate=''){
+
+  if(!isSjamAndroid()){
+    return false;
+  }
+
+  try{
+
+    window.SJAMAndroid.postMessage(
+
+      JSON.stringify({
+
+        action:action,
+        tripId:tripId,
+        plate:plate
+
+      })
+
+    );
+
+    return true;
+
+  }catch(error){
+
+    console.error('Ralat komunikasi Android:',error);
+
+    return false;
+
+  }
+
+}
+
+
+// MULAKAN PEMANTAUAN GPS
+
+function startSjamGPS(tripId,plate){
+
+  if(!isSjamAndroid())return;
+
+  sjamGpsRequest = {
+    action:'START_GPS',
+    tripId:tripId,
+    plate:plate
+  };
+
+  const sent = sendSjamAndroid(
+
+    'START_GPS',
+    tripId,
+    plate
+
+  );
+
+  if(!sent){
+
+    sjamGpsRequest = null;
+
+    alert(
+      'Rekod perjalanan telah disimpan. '+
+      'Pemantauan GPS Android gagal dimulakan.'
+    );
+
+  }
+
+}
+
+
+// HENTIKAN PEMANTAUAN GPS
+
+function stopSjamGPS(tripId){
+
+  if(!isSjamAndroid())return;
+
+  const sent = sendSjamAndroid(
+
+    'STOP_GPS',
+    tripId
+
+  );
+
+  if(!sent){
+
+    alert(
+      'Rekod telah disimpan tetapi arahan '+
+      'menghentikan GPS gagal dihantar.'
+    );
+
+  }
+
+}
+
+
+// SEMAK NOTIFIKASI KETIBAAN
+
+function checkSjamNotification(){
+
+  if(!isSjamAndroid())return;
+
+  sendSjamAndroid('CHECK_NOTIFICATION');
+
+}
+
+
+// PAPARKAN PERJALANAN DARIPADA NOTIFIKASI
+
+function openSjamArrival(){
+
+  if(!sjamPendingTripId)return;
+
+  if(!ready || busy || !sjamTripsLoaded)return;
+
+  const trip = active.find(
+
+    r => r.id === sjamPendingTripId &&
+         r.owner === firebase.auth().currentUser?.uid
+
+  );
+
+  if(!trip){
+
+    sjamPendingTripId = null;
+
+    return;
+
+  }
+
+  if(returning || editing){
+
+    return;
+
+  }
+
+  sjamPendingTripId = null;
+
+  go(0);
+
+  const box = document.getElementById('ongoing');
+
+  if(box){
+
+    box.scrollIntoView({
+
+      behavior:'smooth',
+      block:'center'
+
+    });
+
+  }
+
+  el('gpsInfo').textContent =
+
+    '🚑 '+trip.plate+
+    ' telah memasuki kawasan pejabat. '+
+    'Sila tekan Sahkan Tiba di Pejabat '+
+    'selepas meletakkan kenderaan.';
+
+}
+
+
+// TERIMA JAWAPAN DARIPADA ANDROID
+
+if(isSjamAndroid()){
+
+  window.SJAMAndroid.onmessage = function(event){
+
+    try{
+
+      const response = JSON.parse(event.data);
+
+      switch(response.action){
+
+        case 'START_GPS':
+
+          sjamGpsRequest = null;
+
+          if(response.success){
+
+            console.log(
+              'Pemantauan GPS Android aktif.'
+            );
+
+          }else{
+
+            alert(
+
+              'Rekod perjalanan telah disimpan.\n\n'+
+              'Pemantauan GPS belum aktif.\n\n'+
+              response.message
+
+            );
+
+          }
+
+          break;
+
+
+        case 'STOP_GPS':
+
+          if(response.success){
+
+            console.log(
+              'Pemantauan GPS telah dihentikan.'
+            );
+
+          }else{
+
+            console.warn(response.message);
+
+            alert(
+              'Rekod telah disimpan.\n\n'+
+              'Status GPS: '+response.message
+            );
+
+          }
+
+          break;
+
+
+        case 'CHECK_NOTIFICATION':
+
+          if(response.success && response.tripId){
+
+            sjamPendingTripId = response.tripId;
+
+            openSjamArrival();
+
+          }
+
+          break;
+
+
+        case 'CHECK_GPS':
+
+          console.log(response.message);
+
+          break;
+
+      }
+
+    }catch(error){
+
+      console.error(
+        'Ralat menerima jawapan Android:',
+        error
+      );
+
+    }
+
+  };
+
+
+  // APABILA STAF TEKAN NOTIFIKASI
+
+  window.addEventListener(
+
+    'sjamArrival',
+
+    function(){
+
+      checkSjamNotification();
+
+    }
+
+  );
+
+
+  // APABILA APLIKASI MULA DIBUKA
+
+  window.addEventListener(
+
+    'load',
+
+    function(){
+
+      checkSjamNotification();
+
+    }
+
+  );
+
+}
+
+
+// ========================================
+// FUNGSI ASAL SISTEM SJAM
+// ========================================
+
 function showReady(){
  statusMsg('🟢 Sistem Online • Data Ujian Bersama SJAM','#d1e7dd');
 }
@@ -686,12 +1054,38 @@ async function connectFirebase(){
      }
      if(!editing&&!returning&&v.plate.value&&!v.after.value)autoVehicle();
     }
-    loaded.add(group);
+      loaded.add(group);
+
     if(loaded.size===2){
-     if(!ready){gate(true);showReady();dashboard();list()}
-     else{dashboard();list()}
-    }
-   },stop));
+
+      if(!ready){
+
+        gate(true);
+
+        showReady();
+
+        dashboard();
+
+        list();
+
+      }else{
+
+        dashboard();
+
+        list();
+
+      }
+
+      // DATA FIREBASE TELAH BERSEDIA
+
+      sjamTripsLoaded = true;
+
+      // SEMAK NOTIFIKASI KETIBAAN
+
+      openSjamArrival();
+
+    }  
+  },stop));
   }
  }catch(e){stop(e)}
 }
