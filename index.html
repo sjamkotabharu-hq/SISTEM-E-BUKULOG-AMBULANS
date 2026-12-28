@@ -850,8 +850,7 @@ vf.onsubmit=e=>{
  const id=plateKey(plate);
  if(!/^[A-Z0-9-]{1,32}$/.test(id))return alert('Semak nombor plat. Guna huruf, angka, ruang atau sempang.');
  const r={plate,kind:el('vehicleKind').value,fuel:el('vehicleFuel').value,meter:Number(el('vehicleMeter').value)};
- run(()=>writeDoc('vehicles',id,r,editingVehicle),()=>{resetVehicleForm();alert('Kenderaan disimpan dalam Firebase.')});
-};
+ run(()=>writeDoc('vehicles',id,r,editingVehicle),()=>{resetVehicleForm();alert('✅ Maklumat kenderaan anda telah berjaya disimpan di dalam sistem.')};
 f.onsubmit=e=>{
  e.preventDefault();
  if(!ready||busy)return;
