@@ -189,6 +189,8 @@ input[readonly]{background:#edf3f7;color:#345b72}
 
 }
 
+@media print{#sjamArrivalPopup{display:none!important}}
+
 /* SEMBUNYIKAN UJIAN NOTIFIKASI CHROME */
 
 #sjamChromePermission,
@@ -537,9 +539,9 @@ btn.onclick=()=>unlock(a,false);
 box.append(btn);
 
 
-// BUTANG NOTIFIKASI GOOGLE CHROME
+// BUTANG NOTIFIKASI GOOGLE CHROME — PEMILIK PERJALANAN SAHAJA
 
-if(!isSjamAndroid()){
+if(!isSjamAndroid() && chromeTripIsActive(a)){
 
   const gpsButton =
     document.createElement('button');
@@ -1683,10 +1685,13 @@ function saveChromeMonitoring(){
 
 function chromeTripIsActive(trip){
 
-  return !!trip && active.some(r=>
+  const uid=firebase.auth().currentUser?.uid;
+
+  return !!trip && !!uid && trip.owner===uid && active.some(r=>
 
     r.id === trip.id &&
     r.rev === trip.rev &&
+    r.owner === uid &&
     r.status === 'aktif'
 
   );
@@ -1773,21 +1778,18 @@ function setChromeFix(fix){
 // ========================================
 
 // POPUP KETIBAAN DALAM HALAMAN (TANPA PERMISSION NOTIFIKASI)
-const chromeArrivalPopupSeen = new Set();
+function showChromeArrivalPopup(trip,fix,token){
 
-function showChromeArrivalPopup(trip,fix){
+  if(!chromeSessionValid(trip,token) ||
+     !chromeHasExited || !chromeInside(fix))return false;
 
-  if(document.hidden || !chromeHasExited || !chromeInside(fix))return;
+  // Elakkan popup berulang selepas refresh / pada tab yang sama.
+  const saved=readChromeMonitoring();
 
-  const key='sjam-arrival-popup:'+trip.id+':'+trip.rev;
-
-  if(chromeArrivalPopupSeen.has(key))return;
-
-  try{
-    if(sessionStorage.getItem(key)==='1')return;
-  }catch(error){
-    console.warn(error);
-  }
+  if(saved?.id===trip.id &&
+     saved.rev===trip.rev &&
+     saved.owner===trip.owner &&
+     saved.notified)return true;
 
   document.getElementById('sjamArrivalPopup')?.remove();
 
@@ -1803,38 +1805,74 @@ function showChromeArrivalPopup(trip,fix){
     maxWidth:'440px',
     margin:'0 auto',
     zIndex:'10000',
-    padding:'16px',
+    padding:'18px',
     borderRadius:'16px',
     background:'#17664d',
     color:'#ffffff',
-    boxShadow:'0 8px 24px #00000040'
+    boxShadow:'0 8px 24px #00000040',
+    textAlign:'center'
   });
 
   const title=document.createElement('strong');
-  title.textContent='🚑 SJAM • '+trip.plate+' menghampiri pejabat';
+  title.style.fontSize='19px';
+  title.textContent='🚑 TELAH SAMPAI DI PEJABAT';
 
   const message=document.createElement('p');
-  message.style.margin='8px 0 12px';
-  message.textContent='Anda dalam lingkungan 100 meter (anggaran GPS). Selepas parkir, tekan Sahkan Tiba di Pejabat.';
+  message.style.margin='10px 0 12px';
+  message.textContent=trip.plate+
+    ' — Dalam lingkungan 100 meter (anggaran GPS). '+
+    'Selepas parkir, sila lengkapkan rekod perjalanan.';
+
+  const complete=document.createElement('button');
+  complete.type='button';
+  complete.textContent='LENGKAPKAN REKOD';
+  complete.style.width='100%';
+
+  complete.onclick=()=>{
+
+    if(!ready || busy){
+      message.textContent='Tunggu sambungan sistem dan cuba lagi.';
+      return;
+    }
+
+    if(!chromeTripIsActive(trip)){
+      popup.remove();
+      return;
+    }
+
+    if(page===1 || returning || editing){
+      message.textContent='Selesaikan atau batalkan borang yang sedang dibuka dahulu.';
+      return;
+    }
+
+    const current=active.find(r=>
+      r.id===trip.id && r.rev===trip.rev && r.owner===trip.owner
+    );
+
+    if(!current)return;
+
+    popup.remove();
+    go(0);
+
+    // Kekalkan pengesahan GPS asal sebelum meter selepas dibuka.
+    unlock(current,false);
+
+  };
 
   const close=document.createElement('button');
   close.type='button';
   close.textContent='Tutup';
   close.style.width='100%';
+  close.style.marginTop='8px';
   close.onclick=()=>popup.remove();
 
-  popup.append(title,message,close);
+  popup.append(title,message,complete,close);
   document.body.append(popup);
 
-  chromeArrivalPopupSeen.add(key);
-  try{
-    sessionStorage.setItem(key,'1');
-  }catch(error){
-    console.warn(error);
-  }
+  // Getaran ringkas jika pelayar menyokong dan membenarkannya.
+  try{navigator.vibrate?.(250);}catch(error){console.warn(error);}
 
-  // Popup tidak mengganggu pemanduan berterusan.
-  setTimeout(()=>popup.remove(),15000);
+  return true;
 
 }
 
@@ -1880,13 +1918,29 @@ function handleChromePosition(position,trip,token){
 
   }
 
-  // Hantar apabila kembali dalam kawasan.
+  // Papar popup apabila kembali dalam kawasan.
 
   if(chromeInside(fix)){
 
-    showChromeArrivalPopup(trip,fix);
+    if(!showChromeArrivalPopup(trip,fix,token))return;
 
-    sendChromeArrival(trip,token);
+    // Popup website tidak memerlukan kebenaran notifikasi Chrome.
+    chromeNotified=true;
+    saveChromeMonitoring();
+
+    chromeGPSStatus(
+      '✅ '+trip.plate+' telah tiba. Sila lengkapkan rekod selepas parkir.'
+    );
+
+    el('gpsInfo').textContent=
+      '🚑 '+trip.plate+' — Tekan Sahkan Tiba di Pejabat selepas parkir.';
+
+    if(chromeWatchId!==null){
+      navigator.geolocation.clearWatch(chromeWatchId);
+    }
+
+    chromeWatchId=null;
+    el('sjamStopChrome').style.display='none';
 
   }else{
 
@@ -2087,6 +2141,8 @@ async function sendChromeArrival(trip,token){
 
 function stopChromeMonitoring(){
 
+  document.getElementById('sjamArrivalPopup')?.remove();
+
   chromeWatchVersion++;
 
   if(chromeWatchId !== null){
@@ -2193,8 +2249,9 @@ function startChromeMonitoring(trip,resume=false){
   if(chromeNotified){
 
     chromeGPSStatus(
-      '✅ Notifikasi ketibaan sudah dihantar.'
+      '✅ '+trip.plate+' telah tiba. Sila tekan Sahkan Tiba di Pejabat.'
     );
+    el('sjamStopChrome').style.display='none';
 
     return;
 
@@ -2323,6 +2380,7 @@ function restoreChromeMonitoring(){
         r.id === saved.id &&
         r.rev === saved.rev &&
         r.owner === saved.owner &&
+        r.owner === firebase.auth().currentUser?.uid &&
         r.status === 'aktif'
 
       );
@@ -2506,14 +2564,7 @@ window.addEventListener('focus',()=>{
 
   updateChromePermission();
 
-  if(
-    'Notification' in window &&
-    Notification.permission === 'granted'
-  ){
-
-    requestFreshChromeFix();
-
-  }
+  requestFreshChromeFix();
 
 });
 
