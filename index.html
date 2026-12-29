@@ -338,7 +338,7 @@ margin-top:15px;
 </article>
 <article><h2>Statistik Penggunaan Kenderaan</h2><div id="vehicleStats"></div></article>
 </section>
-<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice">Isi maklumat keluar dahulu. Selepas kembali di base, mana-mana staf boleh mengesahkan ketibaan menggunakan telefon masing-masing dalam lingkungan 100 meter dari pejabat. Koordinat telefon tidak disimpan.</p><form id="log">
+<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice"><span style="color:red;font-weight:bold;">PERHATIAN!!!</span> Isi maklumat keluar dahulu. Selepas kembali di base, mana-mana staf boleh mengesahkan ketibaan menggunakan telefon masing-masing dalam lingkungan 100 meter dari pejabat. Koordinat telefon tidak disimpan.</p><form id="log">
 <label>Jenis Kenderaan<input name="kind" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
 <label>No. Pendaftaran<select name="plate" id="plate" required onchange="autoVehicle()"><option value="">Pilih No. Pendaftaran</option></select></label>
 <label class="wide">Tarikh perjalanan<input type="date" name="date" required></label>
@@ -520,7 +520,7 @@ function setMode(){
  v.after.readOnly=!!editing;
  v.after.placeholder=start?'GPS pejabat diperlukan':'';
  el('signature').hidden=start;
- el('notice').textContent=start?'Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.':returning?'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.':'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
+ el('notice').innerHTML=start?'Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.':returning?'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.':'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
  el('saveLog').textContent=start?'Mulakan Perjalanan':returning?'Tamatkan & Simpan Perjalanan':'Simpan rekod';
  el('editGPS').hidden=!editing;
 }
