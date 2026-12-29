@@ -193,7 +193,6 @@ input[readonly]{background:#edf3f7;color:#345b72}
 
 /* SEMBUNYIKAN UJIAN NOTIFIKASI CHROME */
 
-#sjamChromePermission,
 #sjamChromeTestResult,
 #sjamChromeBox button[onclick="testChromeNotification()"] {
     display: none !important;
@@ -559,7 +558,9 @@ if(!isSjamAndroid() && chromeTripIsActive(a)){
 
   gpsButton.onclick = ()=>{
 
-    startChromeMonitoring(a);
+    requestChromeArrivalPermission().then(()=>{
+      startChromeMonitoring(a);
+    });
 
   };
 
@@ -932,9 +933,18 @@ f.onsubmit=e=>{
   if(![start.plate,start.kind,start.driver,start.trip,start.date,start.start,start.before].every(x=>x?.trim()))return alert('Lengkapkan maklumat keluar.');
   const id='aktif-'+plateKey(start.plate);
   if(active.some(r=>r.id===id))return alert('Kenderaan ini sedang keluar.');
+
+  // Panggil sejurus selepas tindakan staf, sebelum operasi Firebase.
+  const notificationPermission = requestChromeArrivalPermission();
+
    run(
 
-    ()=>writeDoc(
+    async ()=>{
+
+      // Penyimpanan diteruskan walaupun notifikasi tidak dibenarkan.
+      await notificationPermission;
+
+      return writeDoc(
 
       'trips',
 
@@ -960,7 +970,9 @@ f.onsubmit=e=>{
 
       null
 
-    ),
+    );
+
+    },
 
     ()=>{
 
@@ -1395,13 +1407,14 @@ function chromeGPSStatus(text){
 function updateChromePermission(){
 
   const box = el('sjamChromePermission');
-
   if(!box)return;
 
-  if(!window.isSecureContext || !('Notification' in window)){
+  if(!window.isSecureContext ||
+     !('Notification' in window) ||
+     !('serviceWorker' in navigator)){
 
     box.textContent =
-      '🔴 Notifikasi tidak disokong dalam pelayar ini.';
+      'Notifikasi telefon tidak disokong. Popup website masih berfungsi.';
 
     return;
   }
@@ -1409,12 +1422,48 @@ function updateChromePermission(){
   const p = Notification.permission;
 
   box.textContent = p === 'granted'
-    ? '🟢 Kebenaran notifikasi: dibenarkan (granted)'
+    ? '🔔 Notifikasi telefon dibenarkan.'
     : p === 'denied'
-    ? '🔴 Kebenaran notifikasi: disekat (denied). Semak tetapan Chrome.'
-    : '🟠 Kebenaran notifikasi: belum diberi (default). Tekan Uji Notifikasi Chrome.';
+    ? 'Notifikasi telefon disekat. Popup website masih berfungsi.'
+    : 'Notifikasi telefon: benarkan apabila diminta.';
 
 }
+
+// Minta kebenaran hanya apabila staf menekan butang.
+let chromePermissionTask=null;
+
+function requestChromeArrivalPermission(){
+
+  if(isSjamAndroid() ||
+     !window.isSecureContext ||
+     !('Notification' in window) ||
+     !('serviceWorker' in navigator))return Promise.resolve();
+
+  if(Notification.permission !== 'default'){
+    updateChromePermission();
+    return Promise.resolve();
+  }
+
+  if(chromePermissionTask)return chromePermissionTask;
+
+  try{
+    // Mesti dipanggil terus daripada tindakan pengguna.
+    chromePermissionTask=Promise.resolve(Notification.requestPermission())
+      .catch(error=>console.warn('Kebenaran notifikasi:',error))
+      .finally(()=>{
+        chromePermissionTask=null;
+        updateChromePermission();
+      });
+
+    return chromePermissionTask;
+  }catch(error){
+    console.warn('Kebenaran notifikasi:',error);
+    updateChromePermission();
+    return Promise.resolve();
+  }
+
+}
+
 
 // ========================================
 // SJAM - SERVICE WORKER V3
@@ -1942,6 +1991,10 @@ function handleChromePosition(position,trip,token){
     chromeWatchId=null;
     el('sjamStopChrome').style.display='none';
 
+    // Ketibaan sudah dikesan oleh GPS. Hantar notifikasi tambahan.
+    // Popup website tidak bergantung pada kejayaan notifikasi ini.
+    void sendChromeArrival(trip,token,fix);
+
   }else{
 
     chromeGPSStatus(
@@ -1980,155 +2033,80 @@ function requestFreshChromeFix(){
 // NOTIFIKASI KETIBAAN SEBENAR
 // ========================================
 
-async function sendChromeArrival(trip,token){
+async function sendChromeArrival(trip,token,fix){
+
+  // Popup sudah direkodkan sebagai berjaya dan GPS dihentikan.
+  // Jangan gunakan chromeSessionValid di sini kerana chromeNotified sudah true.
+  const stillActive=()=>token===chromeWatchVersion &&
+    ready && chromeNotified &&
+    chromeTrip?.id===trip.id &&
+    chromeTrip?.rev===trip.rev &&
+    chromeTripIsActive(trip);
 
   if(chromeSending ||
+     !stillActive() ||
      !chromeHasExited ||
-     !chromeSessionValid(trip,token) ||
-     !chromeInside(chromeLastFix))return;
+     !chromeInside(fix))return;
 
   if(!('Notification' in window) ||
      Notification.permission !== 'granted'){
 
     updateChromePermission();
-
     chromeGPSStatus(
-      '🟠 Ketibaan dikesan — Notifikasi Chrome belum dibenarkan.'
+      '✅ Popup ketibaan dipaparkan. Notifikasi telefon belum dibenarkan.'
     );
 
     return;
-
   }
 
-  chromeSending = true;
+  chromeSending=true;
 
   try{
 
-    const reg = await prepareChromeWorker();
+    const reg=await prepareChromeWorker();
 
-    if(!chromeSessionValid(trip,token) ||
-       !chromeInside(chromeLastFix))return;
-
-    // Pengesahan GPS baharu sebelum notifikasi.
-
-    const p = await new Promise((resolve,reject)=>{
-
-      navigator.geolocation.getCurrentPosition(
-        resolve,
-        reject,
-        chromeGPSOptions
-      );
-
-    });
-
-    if(!chromeSessionValid(trip,token))return;
-
-    const fix = chromeFix(p);
-
-    if(!fix){
-
-      throw Error(
-        'Bacaan GPS pengesahan tidak sah.'
-      );
-
-    }
-
-    setChromeFix(fix);
+    if(!stillActive())return;
 
     if(!chromeInside(fix) ||
-       !chromeInside(chromeLastFix)){
-
-      chromeGPSStatus(
-        '🟠 Ketibaan belum disahkan. Menunggu GPS yang tepat.'
-      );
-
-      return;
-
-    }
-
-    if(Notification.permission !== 'granted'){
-
-      throw Error(
-        'Kebenaran notifikasi berubah.'
-      );
-
+       Notification.permission!=='granted'){
+      throw Error('Bacaan GPS luput atau kebenaran notifikasi berubah.');
     }
 
     await reg.showNotification(
-
-      '🚑 SJAM • '+trip.plate,
-
+      '🚑 SJAM • '+trip.plate+' TELAH SAMPAI DI PEJABAT',
       {
-
-        body:
-          'Anda telah memasuki kawasan 100 meter dari pejabat SJAM. Sila lengkapkan bacaan meter selepas meletakkan kenderaan.',
-
-        icon:chromeIcon,
-
+        body:'Dalam lingkungan 100 meter dari pejabat SJAM (anggaran GPS). Selepas parkir, sila lengkapkan rekod perjalanan.',
         tag:'sjam-arrival-'+trip.rev,
-
         silent:false,
-
-        vibrate:[500,250,500,250,500],
-
+        vibrate:[500,250,500],
         data:{
           url:'./',
           tripId:trip.id,
           rev:trip.rev
         }
-
       }
-
     );
 
-    // Tandakan berjaya hanya selepas Chrome
-    // menerima notifikasi.
-
-    if(token !== chromeWatchVersion ||
-       !chromeTripIsActive(trip))return;
-
-    chromeNotified = true;
-
-    saveChromeMonitoring();
+    if(!stillActive())return;
 
     chromeGPSStatus(
-      '✅ Notifikasi ketibaan '+trip.plate+' dihantar ke Chrome.'
+      '✅ Popup ketibaan dipaparkan dan notifikasi telefon dihantar.'
     );
-
-    el('gpsInfo').textContent =
-
-      '🚑 '+trip.plate+
-      ' — Sila tekan Sahkan Tiba di Pejabat selepas meletakkan kenderaan.';
-
-    if(chromeWatchId !== null){
-
-      navigator.geolocation.clearWatch(chromeWatchId);
-
-    }
-
-    chromeWatchId = null;
 
   }catch(error){
 
-    if(token === chromeWatchVersion){
-
+    if(stillActive()){
       chromeGPSStatus(
-        '🟠 Notifikasi belum dihantar: '+error.message
+        '✅ Popup ketibaan dipaparkan. Notifikasi telefon gagal: '+error.message
       );
-
       updateChromePermission();
-
     }
 
-    console.warn(error);
+    console.warn('SJAM notifikasi:',error);
 
   }finally{
 
-    if(token === chromeWatchVersion){
-
-      chromeSending = false;
-
-    }
+    if(token===chromeWatchVersion)chromeSending=false;
 
   }
 
@@ -2446,7 +2424,7 @@ function openPendingChromeArrival(){
 
     r.id === d.tripId &&
     r.rev === d.rev &&
-    r.status === 'aktif'
+    chromeTripIsActive(r)
 
   );
 
@@ -2474,7 +2452,8 @@ if('serviceWorker' in navigator){
     'message',
     event=>{
 
-      if(event.data?.type === 'SJAM_ARRIVAL'){
+      if(event.data?.type === 'SJAM6' ||
+         event.data?.type === 'SJAM_ARRIVAL'){
 
         queueChromeArrival(event.data);
 
