@@ -1772,6 +1772,72 @@ function setChromeFix(fix){
 // PENGESANAN KELUAR DAN MASUK
 // ========================================
 
+// POPUP KETIBAAN DALAM HALAMAN (TANPA PERMISSION NOTIFIKASI)
+const chromeArrivalPopupSeen = new Set();
+
+function showChromeArrivalPopup(trip,fix){
+
+  if(document.hidden || !chromeHasExited || !chromeInside(fix))return;
+
+  const key='sjam-arrival-popup:'+trip.id+':'+trip.rev;
+
+  if(chromeArrivalPopupSeen.has(key))return;
+
+  try{
+    if(sessionStorage.getItem(key)==='1')return;
+  }catch(error){
+    console.warn(error);
+  }
+
+  document.getElementById('sjamArrivalPopup')?.remove();
+
+  const popup=document.createElement('div');
+  popup.id='sjamArrivalPopup';
+  popup.setAttribute('role','alert');
+
+  Object.assign(popup.style,{
+    position:'fixed',
+    top:'12px',
+    left:'12px',
+    right:'12px',
+    maxWidth:'440px',
+    margin:'0 auto',
+    zIndex:'10000',
+    padding:'16px',
+    borderRadius:'16px',
+    background:'#17664d',
+    color:'#ffffff',
+    boxShadow:'0 8px 24px #00000040'
+  });
+
+  const title=document.createElement('strong');
+  title.textContent='🚑 SJAM • '+trip.plate+' menghampiri pejabat';
+
+  const message=document.createElement('p');
+  message.style.margin='8px 0 12px';
+  message.textContent='Anda dalam lingkungan 100 meter (anggaran GPS). Selepas parkir, tekan Sahkan Tiba di Pejabat.';
+
+  const close=document.createElement('button');
+  close.type='button';
+  close.textContent='Tutup';
+  close.style.width='100%';
+  close.onclick=()=>popup.remove();
+
+  popup.append(title,message,close);
+  document.body.append(popup);
+
+  chromeArrivalPopupSeen.add(key);
+  try{
+    sessionStorage.setItem(key,'1');
+  }catch(error){
+    console.warn(error);
+  }
+
+  // Popup tidak mengganggu pemanduan berterusan.
+  setTimeout(()=>popup.remove(),15000);
+
+}
+
 function handleChromePosition(position,trip,token){
 
   if(!chromeSessionValid(trip,token))return;
@@ -1817,6 +1883,8 @@ function handleChromePosition(position,trip,token){
   // Hantar apabila kembali dalam kawasan.
 
   if(chromeInside(fix)){
+
+    showChromeArrivalPopup(trip,fix);
 
     sendChromeArrival(trip,token);
 
