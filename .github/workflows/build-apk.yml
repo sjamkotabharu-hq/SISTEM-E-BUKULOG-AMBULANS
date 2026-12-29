@@ -1,3 +1,4 @@
+
 name: Build SJAM APK
 
 on:
@@ -34,7 +35,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Setup Android SDK
-  uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK Packages
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
