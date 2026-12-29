@@ -1364,10 +1364,10 @@ const chromeGPSOptions = {
   maximumAge:0,
   timeout:20000
 };
-
-const chromeIcon =
-  './app/src/main/res/drawable-nodpi/ic_sjam.png';
-
+const chromeIcon = new URL(
+  './ic_sjam.png',
+  document.baseURI
+).href;
 
 // ========================================
 // STATUS GPS
@@ -1406,68 +1406,87 @@ function updateChromePermission(){
 
 }
 
-
 // ========================================
-// SEDIAKAN SERVICE WORKER
+// SJAM - SERVICE WORKER V3
 // ========================================
 
 async function prepareChromeWorker(){
 
-  if(!window.isSecureContext || !('serviceWorker' in navigator)){
+  if(!window.isSecureContext){
+    throw new Error('Website mesti menggunakan HTTPS.');
+  }
 
-    throw Error(
-      'Buka laman HTTPS dalam Chrome yang menyokong Service Worker.'
-    );
-
+  if(!('serviceWorker' in navigator)){
+    throw new Error('Service Worker tidak disokong.');
   }
 
   if(chromeWorker?.active?.state === 'activated'){
     return chromeWorker;
   }
 
-  if(!chromeWorkerTask){
-
-    chromeWorkerTask = (async()=>{
-
-      const reg =
-        await navigator.serviceWorker.register(
-          './sw.js',
-          {scope:'./'}
-        );
-
-      for(let i=0;i<60 && reg.active?.state !== 'activated';i++){
-
-        await new Promise(
-          resolve=>setTimeout(resolve,250)
-        );
-
-      }
-
-      if(reg.active?.state !== 'activated'){
-
-        throw Error(
-          'Service Worker belum aktif. Semak sw.js.'
-        );
-
-      }
-
-      chromeWorker = reg;
-
-      return reg;
-
-    })().finally(()=>{
-      chromeWorkerTask = null;
-    });
-
+  if(chromeWorkerTask){
+    return chromeWorkerTask;
   }
 
-  return chromeWorkerTask;
+  chromeWorkerTask = (async()=>{
+
+    const workerURL = new URL(
+      './sw.js',
+      document.baseURI
+    );
+
+    const reg = await navigator.serviceWorker.register(
+      workerURL.href,
+      {
+        scope:'./',
+        updateViaCache:'none'
+      }
+    );
+
+    const limit = Date.now() + 20000;
+
+    while(reg.active?.state !== 'activated'){
+
+      if(Date.now() >= limit){
+
+        throw new Error(
+          'Service Worker gagal aktif. Semak lokasi sw.js.'
+        );
+
+      }
+
+      await new Promise(
+        resolve=>setTimeout(resolve,250)
+      );
+
+    }
+
+    chromeWorker = reg;
+
+    console.log(
+      '✅ SJAM Service Worker aktif',
+      reg.scope
+    );
+
+    return reg;
+
+  })();
+
+  try{
+
+    return await chromeWorkerTask;
+
+  }finally{
+
+    chromeWorkerTask = null;
+
+  }
 
 }
 
 
 // ========================================
-// UJI NOTIFIKASI CHROME
+// SJAM - UJI NOTIFIKASI CHROME V3
 // ========================================
 
 async function testChromeNotification(){
@@ -1478,36 +1497,67 @@ async function testChromeNotification(){
 
   const box = el('sjamChromeTestResult');
 
-  box.textContent = 'Sedang menguji notifikasi…';
+  box.style.color = '#345b72';
+
+  box.textContent =
+    '⏳ Sedang menyediakan notifikasi SJAM...';
 
   try{
 
-    if(!window.isSecureContext || !('Notification' in window)){
+    if(!window.isSecureContext){
 
-      throw Error(
-        'Buka laman HTTPS ini dalam Google Chrome biasa.'
+      throw new Error(
+        'Sila gunakan website HTTPS.'
       );
 
     }
 
-    let result = Notification.permission;
+    if(!('Notification' in window)){
 
-    // Minta kebenaran daripada klik pengguna.
-
-    if(result === 'default'){
-
-      result = await Notification.requestPermission();
+      throw new Error(
+        'Telefon atau pelayar tidak menyokong notifikasi.'
+      );
 
     }
 
-    if(result !== 'granted' || Notification.permission !== 'granted'){
+    if(!('serviceWorker' in navigator)){
 
-      throw Error(
-        'Kebenaran tidak diperoleh. Hasil permintaan: '+
-        result+
-        ', status laman: '+
-        Notification.permission+
-        '. Semak Chrome dan tetapan notifikasi Android.'
+      throw new Error(
+        'Service Worker tidak disokong.'
+      );
+
+    }
+
+    let permission = Notification.permission;
+
+    if(permission === 'denied'){
+
+      throw new Error(
+        'Notifikasi disekat. Buka tetapan laman '+
+        'dalam Chrome dan pilih Notifications → Allow.'
+      );
+
+    }
+
+    if(permission === 'default'){
+
+      permission =
+        await Notification.requestPermission();
+
+    }
+
+    if(
+      permission !== 'granted' ||
+      Notification.permission !== 'granted'
+    ){
+
+      throw new Error(
+        'Notifikasi belum dibenarkan. '+
+        'Semak Settings telefon → Apps → Chrome → '+
+        'Notifications → Allow. Kemudian semak '+
+        'kebenaran website SJAM dalam Chrome. '+
+        'Hasil: '+permission+
+        ', status: '+Notification.permission
       );
 
     }
@@ -1515,28 +1565,53 @@ async function testChromeNotification(){
     const reg = await prepareChromeWorker();
 
     await reg.showNotification(
+
       'SJAM E-BUKU LOG',
+
       {
-        body:'Notifikasi ujian SJAM berjaya.',
+
+        body:
+          'Ujian notifikasi Chrome SJAM berjaya. '+
+          'Sistem notifikasi ketibaan sedia digunakan.',
+
         icon:chromeIcon,
-        tag:'sjam-test',
-        renotify:true,
+
+        tag:'sjam-test-'+Date.now(),
+
+        timestamp:Date.now(),
+
         silent:false,
-        vibrate:[500,200,500],
-        data:{url:'./'}
+
+        vibrate:[500,200,500,200,500],
+
+        data:{
+          type:'TEST',
+          url:'./'
+        }
+
       }
+
     );
 
+    box.style.color = '#198754';
+
     box.textContent =
-      '✅ Notifikasi ujian dihantar ke Chrome. Semak panel notifikasi telefon.';
+      '✅ Notifikasi dihantar ke Chrome. '+
+      'Semak panel notifikasi telefon anda.';
 
     requestFreshChromeFix();
 
   }catch(error){
 
-    box.textContent = '❌ '+error.message;
+    box.style.color = '#c62828';
 
-    console.warn(error);
+    box.textContent =
+      '❌ '+error.message;
+
+    console.error(
+      'SJAM Notification Error:',
+      error
+    );
 
   }finally{
 
@@ -1547,7 +1622,6 @@ async function testChromeNotification(){
   }
 
 }
-
 
 // ========================================
 // SIMPAN STATUS PEMANTAUAN
@@ -1652,14 +1726,25 @@ function chromeFix(position){
 
 }
 
+// ========================================
+// SJAM - NOTIFIKASI RADIUS 100 METER
+// ========================================
+
 function chromeInside(fix){
 
   return !!fix &&
+
+    Number.isFinite(fix.distance) &&
+
+    Number.isFinite(fix.accuracy) &&
+
     Math.abs(Date.now()-fix.time) <= 30000 &&
-    fix.distance + fix.accuracy <= office.radius;
+
+    fix.accuracy <= 30 &&
+
+    fix.distance <= office.radius;
 
 }
-
 function setChromeFix(fix){
 
   if(chromeLastFix && fix.time < chromeLastFix.time)return;
@@ -2307,6 +2392,55 @@ document.addEventListener('visibilitychange',()=>{
 
 updateChromePermission();
 
+// ========================================
+// AUTO REGISTER SERVICE WORKER SJAM
+// ========================================
+
+window.addEventListener('load',async()=>{
+
+  if(isSjamAndroid())return;
+
+  try{
+
+    await prepareChromeWorker();
+
+    console.log(
+      '✅ Sistem notifikasi SJAM tersedia.'
+    );
+
+    updateChromePermission();
+
+  }catch(error){
+
+    console.error(error);
+
+    el('sjamChromeTestResult').textContent =
+      '❌ Service Worker: '+error.message;
+
+  }
+
+});
+
+// SEMAK SEMULA APABILA KEMBALI
+// DARIPADA TETAPAN TELEFON
+
+window.addEventListener('focus',()=>{
+
+  if(isSjamAndroid())return;
+
+  updateChromePermission();
+
+  if(
+    'Notification' in window &&
+    Notification.permission === 'granted'
+  ){
+
+    requestFreshChromeFix();
+
+  }
+
+});
+
 function showReady(){
  statusMsg('🟢 Sistem Online • Data Ujian Bersama SJAM','#d1e7dd');
 }
@@ -2760,6 +2894,7 @@ sjamTimeDialog.addEventListener('close',function(){
 
 </body>
 </html>
+
 
 
 
