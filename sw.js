@@ -1,30 +1,25 @@
+
 // ========================================
-// SJAM - GOOGLE CHROME SERVICE WORKER
+// SJAM - GOOGLE CHROME SERVICE WORKER V2
 // ========================================
 
 self.addEventListener('install',event=>{
 
-  event.waitUntil(
-
-    self.skipWaiting()
-
-  );
+  event.waitUntil(self.skipWaiting());
 
 });
 
 
 self.addEventListener('activate',event=>{
 
-  event.waitUntil(
-
-    self.clients.claim()
-
-  );
+  event.waitUntil(self.clients.claim());
 
 });
 
 
+// ========================================
 // APABILA NOTIFIKASI DITEKAN
+// ========================================
 
 self.addEventListener('notificationclick',event=>{
 
@@ -33,65 +28,81 @@ self.addEventListener('notificationclick',event=>{
   const data = event.notification.data || {};
 
   const target = new URL(
-
     './',
-
     self.registration.scope
-
   );
 
-  event.waitUntil(
+  const hasTrip = !!(data.tripId && data.rev);
 
-    (async()=>{
+  event.waitUntil((async()=>{
 
-      const windows = await self.clients.matchAll({
+    const windows = await self.clients.matchAll({
 
-        type:'window',
+      type:'window',
 
-        includeUncontrolled:true
+      includeUncontrolled:true
 
-      });
+    });
 
-      for(const client of windows){
+    for(const client of windows){
 
-        const url = new URL(client.url);
+      const url = new URL(client.url);
 
-        if(
+      if(
+        url.origin !== target.origin ||
+        (
+          url.pathname !== target.pathname &&
+          url.pathname !== target.pathname+'index.html'
+        )
+      )continue;
 
-          url.origin === target.origin &&
+      try{
 
-          (
+        const focused = await client.focus();
 
-            url.pathname === target.pathname ||
+        if(hasTrip){
 
-            url.pathname === target.pathname+'index.html'
-
-          )
-
-        ){
-
-          const focused = await client.focus();
-
-          focused.postMessage({
+          (focused || client).postMessage({
 
             type:'SJAM_ARRIVAL',
 
-            tripId:data.tripId || '',
+            tripId:data.tripId,
 
-            rev:data.rev || ''
+            rev:data.rev
 
           });
 
-          return;
-
         }
+
+        return;
+
+      }catch(error){
+
+        console.warn(error);
 
       }
 
-      await self.clients.openWindow(target.href);
+    }
 
-    })()
+    // Kekalkan maklumat perjalanan apabila
+    // website perlu dibuka semula.
 
-  );
+    if(hasTrip){
+
+      target.hash = new URLSearchParams({
+
+        sjamArrival:'1',
+
+        tripId:data.tripId,
+
+        rev:data.rev
+
+      }).toString();
+
+    }
+
+    await self.clients.openWindow(target.href);
+
+  })());
 
 });
