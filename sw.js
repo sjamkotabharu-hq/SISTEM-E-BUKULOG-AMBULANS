@@ -1,11 +1,13 @@
 // ========================================
 // SJAM E-BUKU LOG
-// SERVICE WORKER V5
+// GOOGLE CHROME SERVICE WORKER V6.0
 // ========================================
 
 'use strict';
 
-// PASANG SERVICE WORKER
+// ========================================
+// INSTALL SERVICE WORKER
+// ========================================
 
 self.addEventListener('install',event=>{
 
@@ -17,7 +19,9 @@ self.addEventListener('install',event=>{
 
 });
 
+// ========================================
 // AKTIFKAN SERVICE WORKER
+// ========================================
 
 self.addEventListener('activate',event=>{
 
@@ -29,7 +33,9 @@ self.addEventListener('activate',event=>{
 
 });
 
+// ========================================
 // APABILA NOTIFIKASI DITEKAN
+// ========================================
 
 self.addEventListener(
 
@@ -73,6 +79,8 @@ self.addEventListener(
 
       });
 
+      // CARI WEBSITE SJAM YANG SUDAH DIBUKA
+
       for(const client of windows){
 
         const url=new URL(client.url);
@@ -103,7 +111,7 @@ self.addEventListener(
 
             (focused||client).postMessage({
 
-              type:'SJAM5',
+              type:'SJAM6',
 
               tripId:data.tripId,
 
@@ -123,7 +131,8 @@ self.addEventListener(
 
       }
 
-      // BUKA WEBSITE JIKA TAB SUDAH DITUTUP
+      // BUKA WEBSITE SEMULA JIKA TAB
+      // SUDAH DITUTUP
 
       if(hasTrip){
 
