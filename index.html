@@ -978,11 +978,6 @@ function writeDoc(group,id,value,old,skip=false){
    // Semua staf yang dibenarkan oleh Firebase
 // boleh edit dan padam rekod perjalanan.
 
-if(group!=='trips' && snap.data().owner!==user.uid){
-  throw new Error(
-    'Hanya pencipta boleh mengubah maklumat kenderaan ini.'
-  );
-} 
  }else if(snap.exists){
    throw new Error('Rekod ini sudah wujud.');
   }
@@ -3242,4 +3237,5 @@ sjamTimeDialog.addEventListener('close',function(){
 
 </body>
 </html>
+
 
