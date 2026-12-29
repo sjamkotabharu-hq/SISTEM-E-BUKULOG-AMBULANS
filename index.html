@@ -188,6 +188,14 @@ input[readonly]{background:#edf3f7;color:#345b72}
   }
 
 }
+
+/* SEMBUNYIKAN UJIAN NOTIFIKASI CHROME */
+
+#sjamChromePermission,
+#sjamChromeTestResult,
+#sjamChromeBox button[onclick="testChromeNotification()"] {
+    display: none !important;
+}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
 
@@ -2894,4 +2902,5 @@ sjamTimeDialog.addEventListener('close',function(){
 
 </body>
 </html>
+
 
