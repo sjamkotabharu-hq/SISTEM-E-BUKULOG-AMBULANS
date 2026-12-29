@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -10,7 +11,6 @@
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-
     <!-- KEBENARAN GPS -->
 
     <uses-permission
@@ -19,28 +19,24 @@
     <uses-permission
         android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-
     <!-- GPS LATAR BELAKANG -->
 
     <uses-permission
         android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
-
-    <!-- NOTIFIKASI TELEFON -->
+    <!-- NOTIFIKASI ANDROID -->
 
     <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS" />
-
 
     <!-- GETARAN TELEFON -->
 
     <uses-permission
         android:name="android.permission.VIBRATE" />
 
-
     <!-- APLIKASI SJAM -->
 
-        <application
+    <application
 
         android:allowBackup="false"
 
@@ -56,7 +52,6 @@
 
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
-
         <!-- HALAMAN UTAMA APLIKASI -->
 
         <activity
@@ -66,6 +61,8 @@
             android:exported="true"
 
             android:windowSoftInputMode="adjustResize">
+
+            <!-- IKON APLIKASI ANDROID -->
 
             <intent-filter>
 
@@ -77,8 +74,30 @@
 
             </intent-filter>
 
-        </activity>
+            <!-- SCAN QR TERUS BUKA APLIKASI SJAM -->
 
+            <intent-filter android:autoVerify="true">
+
+                <action
+                    android:name="android.intent.action.VIEW" />
+
+                <category
+                    android:name="android.intent.category.DEFAULT" />
+
+                <category
+                    android:name="android.intent.category.BROWSABLE" />
+
+                <data
+
+                    android:scheme="https"
+
+                    android:host="sjamkotabharu-hq.github.io"
+
+                    android:pathPrefix="/SISTEM-E-BUKULOG-AMBULANS/" />
+
+            </intent-filter>
+
+        </activity>
 
         <!-- PENERIMA NOTIFIKASI GPS 100 METER -->
 
@@ -89,7 +108,6 @@
             android:enabled="true"
 
             android:exported="false" />
-
 
     </application>
 
