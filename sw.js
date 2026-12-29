@@ -1,108 +1,152 @@
+// ========================================
+// SJAM E-BUKU LOG
+// SERVICE WORKER V5
+// ========================================
 
-// ========================================
-// SJAM - GOOGLE CHROME SERVICE WORKER V2
-// ========================================
+'use strict';
+
+// PASANG SERVICE WORKER
 
 self.addEventListener('install',event=>{
 
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+
+    self.skipWaiting()
+
+  );
 
 });
 
+// AKTIFKAN SERVICE WORKER
 
 self.addEventListener('activate',event=>{
 
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+
+    self.clients.claim()
+
+  );
 
 });
 
-
-// ========================================
 // APABILA NOTIFIKASI DITEKAN
-// ========================================
 
-self.addEventListener('notificationclick',event=>{
+self.addEventListener(
 
-  event.notification.close();
+  'notificationclick',
 
-  const data = event.notification.data || {};
+  event=>{
 
-  const target = new URL(
-    './',
-    self.registration.scope
-  );
+    event.notification.close();
 
-  const hasTrip = !!(data.tripId && data.rev);
+    const data=event.notification.data||{};
 
-  event.waitUntil((async()=>{
+    event.waitUntil((async()=>{
 
-    const windows = await self.clients.matchAll({
+      const target=new URL(
 
-      type:'window',
+        './',
 
-      includeUncontrolled:true
+        self.registration.scope
 
-    });
+      );
 
-    for(const client of windows){
+      const folder=target.pathname;
 
-      const url = new URL(client.url);
+      const hasTrip=!!(
 
-      if(
-        url.origin !== target.origin ||
-        (
-          url.pathname !== target.pathname &&
-          url.pathname !== target.pathname+'index.html'
-        )
-      )continue;
+        data.tripId&&data.rev
 
-      try{
+      );
 
-        const focused = await client.focus();
+      if(data.page===folder+'index.html'){
 
-        if(hasTrip){
-
-          (focused || client).postMessage({
-
-            type:'SJAM_ARRIVAL',
-
-            tripId:data.tripId,
-
-            rev:data.rev
-
-          });
-
-        }
-
-        return;
-
-      }catch(error){
-
-        console.warn(error);
+        target.pathname=data.page;
 
       }
 
-    }
+      const windows=await self.clients.matchAll({
 
-    // Kekalkan maklumat perjalanan apabila
-    // website perlu dibuka semula.
+        type:'window',
 
-    if(hasTrip){
+        includeUncontrolled:true
 
-      target.hash = new URLSearchParams({
+      });
 
-        sjamArrival:'1',
+      for(const client of windows){
 
-        tripId:data.tripId,
+        const url=new URL(client.url);
 
-        rev:data.rev
+        if(url.origin!==target.origin){
 
-      }).toString();
+          continue;
 
-    }
+        }
 
-    await self.clients.openWindow(target.href);
+        if(
 
-  })());
+          url.pathname!==folder&&
 
-});
+          url.pathname!==folder+'index.html'
+
+        ){
+
+          continue;
+
+        }
+
+        try{
+
+          const focused=await client.focus();
+
+          if(hasTrip){
+
+            (focused||client).postMessage({
+
+              type:'SJAM5',
+
+              tripId:data.tripId,
+
+              rev:data.rev
+
+            });
+
+          }
+
+          return;
+
+        }catch(error){
+
+          console.warn(error);
+
+        }
+
+      }
+
+      // BUKA WEBSITE JIKA TAB SUDAH DITUTUP
+
+      if(hasTrip){
+
+        target.hash=new URLSearchParams({
+
+          sjamArrival:'1',
+
+          tripId:data.tripId,
+
+          rev:data.rev
+
+        }).toString();
+
+      }
+
+      await self.clients.openWindow(
+
+        target.href
+
+      );
+
+    })());
+
+  }
+
+);
