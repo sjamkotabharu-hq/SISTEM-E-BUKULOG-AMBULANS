@@ -1060,102 +1060,142 @@ async function showNotificationSJAM(
 // BUTANG UJI NOTIFIKASI CHROME
 // ========================================
 
+
 async function testNotification(){
 
   if(testing)return;
 
   if(isAndroid){
-
     sendAndroid('TEST');
-
     return;
-
   }
 
   testing=true;
 
-  el('testButton').disabled=true;
-
-  el('permissionHelp').hidden=true;
-
+  const button=el('testButton');
   const result=el('testResult');
+  const help=el('permissionHelp');
 
+  let stage='permission';
+  let requested='tidak diminta';
+
+  help.hidden=true;
   result.style.color='#345267';
-
-  result.textContent=
-    '⏳ Sedang menguji notifikasi...';
+  result.textContent='⏳ Sedang menguji notifikasi...';
 
   try{
 
     if(!window.isSecureContext){
-
-      throw Error('Sila buka website HTTPS.');
-
+      throw Error('Sila buka website melalui HTTPS.');
     }
 
     if(!('Notification' in window)){
-
-      throw Error('Gunakan Chrome biasa.');
-
+      throw Error('Pelayar ini tidak menyokong notifikasi Chrome.');
     }
 
-    let p=Notification.permission;
+    // Minta permission terus dalam klik pengguna.
+    // Jangan tunggu Firebase atau Service Worker sebelum permintaan.
+    let permission=Notification.permission;
 
-    if(p==='default'){
-
-      p=await Notification.requestPermission();
-
+    if(permission==='default'){
+      const request=Notification.requestPermission();
+      button.disabled=true;
+      requested=await request;
+    }else{
+      button.disabled=true;
     }
 
-    if(
-      p!=='granted'||
-      Notification.permission!=='granted'
-    ){
+    // Beri masa singkat untuk Chrome menyelaraskan status sebenar.
+    // Tiada permintaan kedua secara automatik.
+    permission=Notification.permission;
 
-      el('permissionHelp').hidden=false;
-
-      throw Error(
-
-        'Kebenaran belum diberikan. '+
-
-        'Permintaan: '+p+
-
-        ' | Status: '+Notification.permission
-
-      );
-
+    if(permission==='default'&&requested!=='default'){
+      for(let i=0;i<5&&permission==='default';i++){
+        await new Promise(resolve=>setTimeout(resolve,150));
+        permission=Notification.permission;
+      }
     }
+
+    // Gunakan status permission semasa, bukan keputusan lama.
+    if(permission!=='granted'){
+
+      help.hidden=false;
+
+      let siteState='tidak tersedia';
+
+      try{
+        if(navigator.permissions?.query){
+          const status=await Promise.race([
+            navigator.permissions.query({name:'notifications'}),
+            new Promise(resolve=>setTimeout(()=>resolve(null),500))
+          ]);
+          siteState=status?.state||'tidak tersedia';
+        }
+      }catch(error){
+        console.warn('Semakan permission:',error);
+      }
+
+      // Semak sekali lagi selepas diagnostik.
+      permission=Notification.permission;
+
+      if(permission!=='granted'){
+        const message=permission==='denied'
+          ? 'Chrome menyekat notifikasi.'
+          : 'Chrome belum memberikan kebenaran notifikasi.';
+
+        throw Error(
+          message+
+          ' Permintaan: '+requested+
+          ' | Status: '+permission+
+          ' | Permission API: '+siteState+'.'
+        );
+      }
+
+      help.hidden=true;
+    }
+
+    // Kekalkan fungsi penghantaran notifikasi asal.
+    stage='delivery';
 
     await showNotificationSJAM();
 
     result.style.color='#168044';
-
     result.textContent=
       '✅ Notifikasi dihantar. Semak panel notifikasi telefon.';
 
+    // Kekalkan fungsi GPS asal.
     if(
       typeof monitoringTrip!=='undefined'&&
       monitoringTrip
     ){
-
+      stage='monitoring';
       startMonitoring(monitoringTrip);
-
     }
 
   }catch(error){
 
+    if(stage==='permission'){
+      if(notificationPermission()!=='unsupported'){
+        help.hidden=false;
+      }
+      result.textContent='❌ '+error.message;
+    }else if(stage==='delivery'){
+      result.textContent=
+        '❌ Kebenaran diterima tetapi penghantaran notifikasi gagal: '+
+        error.message;
+    }else{
+      result.textContent=
+        '✅ Notifikasi dihantar, tetapi pemantauan GPS gagal: '+
+        error.message;
+    }
+
     result.style.color='#bd3030';
-
-    result.textContent='❌ '+error.message;
-
     console.error(error);
 
   }finally{
 
     testing=false;
-
-    el('testButton').disabled=false;
-
+    button.disabled=false;
     updatePermission();
 
   }
