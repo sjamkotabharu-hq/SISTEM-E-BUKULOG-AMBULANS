@@ -520,7 +520,13 @@ function setMode(){
  v.after.readOnly=!!editing;
  v.after.placeholder=start?'GPS pejabat diperlukan':'';
  el('signature').hidden=start;
- el('notice').innerHTML=start?'Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.':returning?'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.':'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
+ 
+el('notice').innerHTML = start
+  ? '<span style="color:red;font-weight:bold;">PERHATIAN!!!</span> Isi maklumat keluar dahulu. Selepas kembali di base, mana-mana staf boleh mengesahkan ketibaan menggunakan telefon masing-masing dalam lingkungan 100 meter dari pejabat. Koordinat telefon tidak disimpan.'
+  : returning
+  ? 'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.'
+  : 'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
+
  el('saveLog').textContent=start?'Mulakan Perjalanan':returning?'Tamatkan & Simpan Perjalanan':'Simpan rekod';
  el('editGPS').hidden=!editing;
 }
