@@ -382,7 +382,20 @@ margin-top:15px;
 <div class="wide" id="signature">Tandatangan pengguna<canvas width="1200" height="260"></canvas><button type="button" onclick="wipe()">Kosongkan tandatangan</button></div>
 <button type="button" onclick="resetLog();go(0)">Batal</button><button class="blue" id="saveLog">Simpan rekod</button>
 </form></article></section>
-<section hidden><article><h2>Rekod disimpan</h2><div class="actions"><input id="query" type="search" placeholder="Cari nombor plat, nama atau tujuan" oninput="list()"><input id="period" type="month" aria-label="Tapis bulan" oninput="list()"></div><p id="count"></p><button id="printBtn" class="green" onclick="print()">Cetak / Simpan PDF</button></article><div id="rows"></div></section>
+<section hidden><article><h2>Rekod disimpan</h2><div class="actions"><input id="query" type="search" placeholder="Cari nombor plat, nama atau tujuan" oninput="list()"><input id="period" type="month" aria-label="Tapis bulan" oninput="list()"></div><label style="display:block;margin-top:15px;">
+  Pilih Kenderaan untuk Cetakan
+
+<select id="printVehicle" onchange="list()">
+
+<option value="">
+      Semua Kenderaan
+    </option>
+
+</select>
+
+</label>
+
+<p id="count"></p><button id="printBtn" class="green" onclick="print()">Cetak / Simpan PDF</button></article><div id="rows"></div></section>
 <section hidden>
 <article><h2 id="vehicleTitle">Daftar Kenderaan Baharu</h2>
 <form id="vehicleForm">
@@ -802,11 +815,87 @@ function editTrip(r){
  if(validSig(r.sig))img.src=r.sig;
  calc();go(1);
 }
+function refreshPrintVehicles(){
+
+  const select = el('printVehicle');
+
+  const previous = select.value;
+
+  const cars = new Map();
+
+  for(const vehicle of vehicles){
+
+    cars.set(
+      plateKey(vehicle.plate),
+      vehicle.plate
+    );
+
+  }
+
+  // Sertakan kenderaan daripada rekod lama.
+
+  for(const record of data){
+
+    const key = plateKey(record.plate);
+
+    if(!cars.has(key)){
+      cars.set(key,record.plate);
+    }
+
+  }
+
+  select.replaceChildren(
+    new Option('Semua Kenderaan','')
+  );
+
+  for(const [key,plate] of cars){
+
+    select.add(new Option(plate,key));
+
+  }
+
+  select.value = cars.has(previous)
+    ? previous
+    : '';
+
+}
+
 function list(){
- if(!ready)return;
- const q=el('query').value.trim().toLowerCase();
- const rows=data.filter(r=>r.date.startsWith(el('period').value)&&[r.kind,r.plate,r.driver,r.helper,r.trip,r.date].join(' ').toLowerCase().includes(q));
- el('count').textContent=rows.length+' rekod ditemui';el('printBtn').disabled=!rows.length;
+ 
+if(!ready)return;
+
+refreshPrintVehicles();
+
+const selectedPlate =
+  el('printVehicle').value;
+
+const q =
+  el('query').value.trim().toLowerCase();
+
+const rows = data.filter(r=>
+
+  (!selectedPlate ||
+    plateKey(r.plate) === selectedPlate) &&
+
+  r.date.startsWith(el('period').value) &&
+
+  [
+    r.kind,
+    r.plate,
+    r.driver,
+    r.helper,
+    r.trip,
+    r.date
+  ].join(' ').toLowerCase().includes(q)
+
+);
+
+el('count').textContent =
+  rows.length+' rekod ditemui';
+
+el('printBtn').disabled =
+  !rows.length || !selectedPlate;
+
  const root=el('rows');root.replaceChildren();let table='';
  for(const r of rows){
   const car=r.plate+' · '+r.kind,d=r.date.split('-').reverse().join('/'),time=r.start+' – '+r.end,crew=[r.driver,r.helper].filter(Boolean).join(' / ');
@@ -816,7 +905,50 @@ function list(){
   buttons(a,()=>editTrip(r),()=>removeItem('trips',r));root.append(a);
   table+='<tr><td>'+[d,car,r.before,time,crew,r.trip,r.after,r.km,r.fuelType||'-',money(r.fuel)].map(esc).join('</td><td>')+'</td><td>'+img+'</td></tr>';
  }
- el('paper').innerHTML='<h2>St. John Ambulans Malaysia · Kawasan Kelantan Utara, Kota Bharu<br>Butir-butir Penggunaan Kenderaan</h2><table><thead><tr><th>Tarikh<th>Kenderaan / Plat<th>Meter sebelum<th>Masa<th>Pemandu / Pembantu<th style="width:20%">Tujuan dan perjalanan<th>Meter selepas<th>KM<th>Bahan api<th>RM<th>Tandatangan</tr></thead>'+table+'</table><p>Disahkan dan disemak oleh ____________________ Tarikh __________</p>';
+ 
+if(!selectedPlate){
+
+  el('paper').innerHTML =
+    '<h2>Sila pilih satu kenderaan sebelum mencetak.</h2>';
+
+  return;
+
+}
+
+const vehicleName =
+  el('printVehicle').selectedOptions[0].textContent;
+
+el('paper').innerHTML =
+
+  '<h2>St. John Ambulans Malaysia · '+
+  'Kawasan Kelantan Utara, Kota Bharu<br>'+
+  'Butir-butir Penggunaan Kenderaan<br>'+
+  'No. Pendaftaran: '+esc(vehicleName)+
+  '</h2>'+
+
+  '<table><thead><tr>'+
+
+  '<th>Tarikh</th>'+
+  '<th>Kenderaan / Plat</th>'+
+  '<th>Meter sebelum</th>'+
+  '<th>Masa</th>'+
+  '<th>Pemandu / Pembantu</th>'+
+  '<th style="width:20%">Tujuan dan perjalanan</th>'+
+  '<th>Meter selepas</th>'+
+  '<th>KM</th>'+
+  '<th>Bahan api</th>'+
+  '<th>RM</th>'+
+  '<th>Tandatangan</th>'+
+
+  '</tr></thead><tbody>'+
+
+  table+
+
+  '</tbody></table>'+
+
+  '<p>Disahkan dan disemak oleh '+
+  '____________________ Tarikh __________</p>';
+
 }
 async function run(work,done){
  if(!ready||busy)return;
