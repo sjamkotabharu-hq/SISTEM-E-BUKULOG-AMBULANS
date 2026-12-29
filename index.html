@@ -1,900 +1,1796 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ms">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SJAM | Log Kenderaan</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<meta name="theme-color" content="#155e58">
+
+<title>SJAM | E-Buku Log Kenderaan</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f9fb;color:#21394d;font:16px/1.45 system-ui,sans-serif}header{text-align:center;background:linear-gradient(115deg,#dceefa,#e3f3eb);padding:24px 10px}h1{font-size:clamp(23px,4vw,32px);margin:5px 0}header b{letter-spacing:1.5px;color:#38647a;font-size:14px}header span{color:#356651}nav{background:white;padding:10px;border-bottom:1px solid #dae3ea}main,nav div{max-width:980px;margin:auto}main{padding:20px 14px}nav div,.grid,form,.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}nav div{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}nav button{min-width:0;font-size:15px}button,input,textarea{font:inherit;border-radius:9px;padding:12px;border:0;min-width:0}button{cursor:pointer;background:#edf3f7;color:#365269;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}button:hover{filter:brightness(.95)}.on,.blue{background:#417895;color:white}.green{background:#437d68;color:white}article,.card{background:white;border:1px solid #dbe4ea;border-radius:16px;padding:20px;box-shadow:0 3px 9px #23476408;margin-bottom:17px}.card{text-align:center;background:#e2f1fb;color:#285a7b;padding:17px 4px;font-size:14px}.card:nth-child(2){background:#e4f3eb;color:#29674e}.card strong{display:block;font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 16px;border-bottom:1px solid #e6edf1;padding-bottom:14px;color:#345b72}small{float:right;background:#e8f3ef;color:#356957;padding:3px 10px;border-radius:20px;font-weight:500}article .card{margin:0;background:#fff2d9;color:#89580c}article .card:last-child{background:#eeeafa;color:#604d90}label{font-size:14px;font-weight:600;min-width:0}input,textarea{display:block;width:100%;border:1px solid #cbd9e2;background:white;color:inherit;margin-top:5px;font-size:16px}textarea{resize:vertical}.wide{grid-column:1/-1}canvas{background:#f7fafc;border:1px dashed #90aabd;touch-action:none;width:100%;height:130px;border-radius:10px}footer{text-align:center;font-size:14px;color:#596e7c}section[hidden]{display:none}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}p{overflow-wrap:anywhere}.danger{color:#a52c37}img{width:160px;display:block}#rows article{margin-top:14px}output{color:#326d58;font-weight:bold}#paper{display:none}
-@media(max-width:600px){nav button{flex-direction:column;font-size:13px;padding:9px 2px;gap:4px}.grid,form{gap:9px}.actions{grid-template-columns:1fr;gap:9px}article{padding:14px}header b{font-size:12px}header span,.card{font-size:13px}main{padding:14px 10px}small{font-size:12px}h2{font-size:16px}input{padding:10px 6px}}
-@page{size:A4 landscape;margin:10mm}@media print{header,nav,main{display:none}#paper{display:block;text-align:center;font-size:11px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid;padding:5px;overflow-wrap:anywhere}tr{break-inside:avoid}img{width:100%}}
-select{display:block;width:100%;min-width:0;padding:12px;border:1px solid #cbd9e2;border-radius:9px;background:white;color:#21394d;margin-top:5px;font-family:inherit;font-size:16px;cursor:pointer}
-select:focus{outline:none;border-color:#417895;box-shadow:0 0 0 3px #41789525}
-.vehicle-box{background:#f8fbfd;border:1px solid #dbe4ea;border-radius:14px;padding:16px;margin-bottom:14px}
-.vehicle-plate{font-size:19px;font-weight:700;color:#285a7b;margin-bottom:10px}
-.vehicle-info{font-size:15px;color:#456174;margin-bottom:6px}
-.vehicle-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
-.vehicle-edit{background:#e2f1fb;color:#285a7b}
-.vehicle-delete{background:#fce4e4;color:#ad3030}
-.vehicle-count{background:#e4f3eb;color:#29674e;padding:12px;border-radius:10px;margin-bottom:15px;text-align:center;font-weight:600}
-.vehicle-empty{text-align:center;padding:20px;color:#64748b}
-input[readonly]{background:#edf3f7;color:#345b72}
-@media(max-width:700px){nav div{grid-template-columns:1fr 1fr;gap:8px}nav button{font-size:13px;padding:12px 5px}}
-#monthlyStats .vehicle-plate{margin:0 0 9px;overflow-wrap:anywhere}
-#monthlyStats .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#monthlyStats .card{min-width:0;overflow-wrap:anywhere}
-#monthlyStats > div + div{border-top:1px solid #e6edf1;margin-top:16px;padding-top:14px}
-#editGPS[hidden],#log [hidden]{display:none}
-#log :disabled{background:#edf3f7;color:#506779;opacity:1}
-#gpsInfo,#notice{font-size:14px;color:#345b72;overflow-wrap:anywhere}
-#ongoing button{width:100%}
-#ongoing b{overflow-wrap:anywhere}
-/* =====================================
-   SJAM - POPUP PILIH MASA
-===================================== */
 
-.sjam-time-input{
-  cursor:pointer;
-  background:#ffffff;
-  caret-color:transparent;
+*{
+  box-sizing:border-box;
 }
 
-.sjam-time-input:disabled{
-  cursor:not-allowed;
-  background:#edf3f7;
-}
-
-#sjamTimeDialog{
-  width:90%;
-  max-width:420px;
-  max-height:90dvh;
-  overflow:auto;
-  border:none;
-  border-radius:24px;
-  padding:24px;
-  background:#ffffff;
-  color:#374151;
-  margin:auto;
-  box-shadow:0 15px 50px rgba(0,0,0,0.22);
-}
-
-#sjamTimeDialog::backdrop{
-  background:rgba(0,0,0,0.40);
-  backdrop-filter:blur(2px);
-}
-
-.sjam-time-title{
-  text-align:center;
-  font-size:21px;
-  font-weight:600;
-  color:#4b5563;
-  margin-bottom:24px;
-  letter-spacing:0.5px;
-}
-
-.sjam-time-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-  margin-bottom:24px;
-}
-
-.sjam-time-box{
-  min-width:0;
-  border:1px solid #e2e8f0;
-  border-radius:16px;
-  padding:14px;
-  background:#fafafa;
-  text-align:center;
-}
-
-.sjam-time-label{
-  display:block;
-  font-size:14px;
-  font-weight:600;
-  color:#64748b;
-  margin-bottom:12px;
-}
-
-#sjamTimeDialog select{
-  width:100%;
-  min-width:0;
-  height:76px;
-  background:#ffffff;
-  border:1px solid #d9e0e7;
-  border-radius:12px;
-  text-align:center;
-  text-align-last:center;
-  font-size:32px;
-  font-weight:600;
-  color:#374151;
-  padding:8px;
-  cursor:pointer;
+body{
   margin:0;
+  background:#f3f7f8;
+  color:#243e50;
+  font-family:Arial,sans-serif;
+  font-size:16px;
+  line-height:1.5;
 }
 
-#sjamTimeDialog select:focus{
-  outline:none;
-  border-color:#60b979;
-  box-shadow:0 0 0 3px #60b97925;
+header{
+  background:linear-gradient(
+    135deg,
+    #155e58,
+    #347d79
+  );
+  color:white;
+  padding:24px 12px;
+  text-align:center;
 }
 
-.sjam-time-actions{
-  display:grid;
-  grid-template-columns:1.2fr 1fr 1fr;
-  gap:10px;
+header h1{
+  font-size:26px;
+  margin:8px 0;
 }
 
-.sjam-time-actions button{
-  min-width:0;
-  padding:14px 5px;
+header small{
+  font-size:13px;
+  letter-spacing:1px;
+}
+
+main{
+  max-width:1000px;
+  margin:auto;
+  padding:15px;
+}
+
+.box{
+  background:white;
+  border:1px solid #dce6eb;
+  padding:18px;
+  border-radius:16px;
+  margin-bottom:15px;
+  box-shadow:0 3px 8px #00000006;
+}
+
+h2{
+  font-size:18px;
+  margin:0 0 15px;
+  color:#28556b;
+}
+
+button{
+  width:100%;
   border:none;
-  border-radius:12px;
+  border-radius:10px;
+  padding:14px 10px;
   font-size:15px;
   font-weight:600;
   cursor:pointer;
+  color:#345267;
+  background:#e9f0f5;
+  margin-top:7px;
 }
 
-.sjam-time-clear{
-  background:#f5f5f5;
-  color:#555555;
+button:active{
+  transform:scale(.98);
 }
 
-.sjam-time-cancel{
-  background:#fce8e8;
-  color:#c45b5b;
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
 }
 
-.sjam-time-set{
-  background:linear-gradient(
-    135deg,
-    #73ce82,
-    #42b967
-  );
-  color:#ffffff;
+.green{
+  background:#398166;
+  color:white;
 }
 
-.sjam-time-actions button:active{
-  transform:scale(0.96);
+.blue{
+  background:#407c9b;
+  color:white;
 }
 
-@media(max-width:400px){
+.red{
+  background:#fce7e7;
+  color:#ab3030;
+}
 
-  #sjamTimeDialog{
-    padding:18px;
-    border-radius:20px;
-  }
+.active{
+  background:#155e58;
+  color:white;
+}
 
-  .sjam-time-grid{
-    gap:10px;
-  }
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
 
-  .sjam-time-box{
+nav{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:15px;
+}
+
+.card{
+  background:#e1eff9;
+  color:#285b7d;
+  text-align:center;
+  border-radius:14px;
+  padding:18px 8px;
+}
+
+.card:nth-child(2){
+  background:#e1f3e8;
+  color:#236746;
+}
+
+.card strong{
+  display:block;
+  font-size:32px;
+}
+
+label{
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  margin-bottom:10px;
+  min-width:0;
+}
+
+input,
+select,
+textarea{
+  display:block;
+  width:100%;
+  min-width:0;
+  border:1px solid #ccd9e1;
+  border-radius:9px;
+  padding:12px;
+  background:white;
+  font-family:inherit;
+  font-size:16px;
+  color:#243e50;
+  margin-top:5px;
+}
+
+input[readonly],
+input:disabled,
+select:disabled,
+textarea:disabled{
+  background:#edf3f6;
+  color:#486579;
+}
+
+textarea{
+  resize:vertical;
+  min-height:85px;
+}
+
+.notification-box{
+  background:#effaf3;
+  border:1px solid #c5e7d2;
+  padding:17px;
+  border-radius:16px;
+  margin-bottom:15px;
+}
+
+.notification-title{
+  font-size:18px;
+  font-weight:bold;
+  color:#216348;
+  margin-bottom:10px;
+}
+
+#testButton{
+  background:#25845c;
+  color:white;
+  font-size:17px;
+  padding:16px;
+}
+
+#permissionStatus,
+#testResult,
+#gpsStatus,
+#gpsDistance{
+  font-size:14px;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+
+#gpsDistance{
+  font-weight:bold;
+  font-size:16px;
+  color:#285b7d;
+}
+
+#firebaseStatus{
+  padding:10px;
+  border-radius:9px;
+  margin-bottom:15px;
+  background:#fff3cd;
+  text-align:center;
+  font-size:14px;
+}
+
+.record{
+  border:1px solid #dce6eb;
+  border-radius:13px;
+  background:#f8fbfd;
+  padding:15px;
+  margin-bottom:12px;
+  overflow-wrap:anywhere;
+}
+
+.record-title{
+  font-size:19px;
+  font-weight:bold;
+  color:#285b7d;
+  margin-bottom:8px;
+}
+
+.record p{
+  margin:7px 0;
+}
+
+.info{
+  color:#607888;
+  font-size:13px;
+  margin-top:10px;
+}
+
+.success{
+  color:#168044;
+}
+
+.error{
+  color:#bd3030;
+}
+
+canvas{
+  width:100%;
+  height:145px;
+  background:#f8fbfd;
+  border:1px dashed #8daabd;
+  border-radius:12px;
+  touch-action:none;
+}
+
+.signature-image{
+  width:160px;
+  max-width:100%;
+}
+
+#staffUID{
+  overflow-wrap:anywhere;
+  user-select:all;
+  font-size:14px;
+}
+
+[hidden]{
+  display:none!important;
+}
+
+#printArea{
+  display:none;
+}
+
+footer{
+  text-align:center;
+  color:#71838e;
+  font-size:13px;
+  padding:15px;
+}
+
+@media(max-width:650px){
+
+  main{
     padding:10px;
   }
 
-  #sjamTimeDialog select{
-    height:68px;
-    font-size:28px;
+  nav{
+    grid-template-columns:1fr 1fr;
   }
 
-  .sjam-time-actions{
-    gap:6px;
+  nav button{
+    font-size:14px;
   }
 
-  .sjam-time-actions button{
-    font-size:13px;
-    padding:13px 3px;
+  .box{
+    padding:14px;
+  }
+
+  .grid{
+    gap:9px;
+  }
+
+  input,select{
+    padding:11px 7px;
+  }
+
+  header h1{
+    font-size:23px;
   }
 
 }
+
+@page{
+  size:A4 landscape;
+  margin:10mm;
+}
+
+@media print{
+
+  header,main,footer{
+    display:none!important;
+  }
+
+  #printArea{
+    display:block;
+    text-align:center;
+    font-size:11px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+
+  td,th{
+    border:1px solid black;
+    padding:5px;
+    overflow-wrap:anywhere;
+  }
+
+  tr{
+    break-inside:avoid;
+  }
+
+  img{
+    max-width:100%;
+  }
+
+}
+
 </style>
-<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
 
-<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
-
-<script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
 </head>
+
 <body>
-<header><b>ST. JOHN AMBULANS MALAYSIA</b><h1>Log Kenderaan SJAM</h1><span>Kawasan Kelantan Utara, Kota Bharu</span></header>
-<div id="firebaseStatus"
-role="status"
-style="
-display:none;
-text-align:center;
-padding:10px;
-background:#d1e7dd;
-color:#21394d;
-font-size:14px;
-font-weight:600;">
-</div>
-<div id="staffUID" style="display:none;text-align:center;padding:12px;background:#edf3f7;color:#345b72;font-size:14px;overflow-wrap:anywhere;"></div>
-<nav><div>
-<button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</button>
-<button onclick="go(1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg>Rekod Baharu</button>
-<button onclick="go(2)"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M8 12h9M8 16h9"/></svg>Rekod Disimpan</button>
-<button onclick="go(3)"><svg viewBox="0 0 24 24"><path d="M3 17V8h12v9H3z M15 11h4l3 4v2h-7 M7 10v5M4.5 12.5h5"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Pengurusan Kenderaan</button>
-</div></nav>
+
+<header>
+
+  <small>ST. JOHN AMBULANS MALAYSIA</small>
+
+  <h1>Log Kenderaan SJAM</h1>
+
+  <div>
+    Kawasan Kelantan Utara, Kota Bharu
+  </div>
+
+</header>
+
 <main>
-<section>
-<div class="grid">
 
-  <div class="card">
+<!-- =====================================
+     NOTIFIKASI CHROME
+====================================== -->
 
-    <strong id="year">—</strong>
+<div class="notification-box">
 
-    Rekod tahun ini
-
-  </div>
-
-  <div class="card">
-
-    <strong id="day">—</strong>
-
-    Rekod hari ini
-
-  </div>
-
-</div>
-<article><h2>Tindakan pantas</h2><div class="actions"><button class="blue" onclick="go(1)">＋ Tambah rekod perjalanan</button><button class="green" onclick="go(2)">Lihat & cari rekod</button></div></article>
-<article><h2>Perjalanan sedang berlangsung</h2>
-<div id="ongoing"></div>
-<div id="gpsInfo" role="status"></div>
-
-<!-- NOTIFIKASI GOOGLE CHROME SJAM -->
-
-<div id="sjamChromeBox"
-style="
-background:#f0f8f4;
-border:1px solid #cce5d6;
-border-radius:14px;
-padding:15px;
-margin-top:15px;
-">
-
-  <div style="
-  font-size:16px;
-  font-weight:700;
-  color:#286246;
-  margin-bottom:10px;">
+  <div class="notification-title">
     🔔 Notifikasi Ketibaan
   </div>
 
-  <div id="sjamChromeStatus"
-  role="status"
-  style="
-  font-size:14px;
-  color:#456174;
-  margin-bottom:12px;">
-    Pemantauan GPS belum aktif.
-  </div>
-
-  <div id="sjamChromeDistance"
-  style="
-  font-size:16px;
-  font-weight:600;
-  color:#285a7b;
-  margin-bottom:12px;">
-    📍 Jarak dari pejabat — 
-  </div>
-
-  
-<div id="sjamChromePermission"
-     role="status"
-     style="font-size:14px;margin-bottom:12px;color:#456174;">
-  Menyemak kebenaran notifikasi...
-</div>
-
-<button
-  type="button"
-  class="green"
-  style="width:100%;margin-bottom:10px;"
-  onclick="testChromeNotification()">
-  🔔 Uji Notifikasi Chrome
-</button>
-
-<div id="sjamChromeTestResult"
-     role="status"
-     style="font-size:13px;margin-bottom:12px;color:#456174;">
-</div>
-
   <button
     type="button"
-    id="sjamStopChrome"
-    style="
-    width:100%;
-    background:#fce4e4;
-    color:#ad3030;
-    display:none;"
-    onclick="stopChromeMonitoring()">
-    Hentikan Pemantauan GPS
+    id="testButton">
+    🔔 Uji Notifikasi Chrome
   </button>
 
-  <div style="
-  font-size:12px;
-  color:#64748b;
-  margin-top:10px;">
-    Pemantauan lokasi berfungsi semasa
-    halaman SJAM aktif dan kelihatan.
+  <div id="permissionStatus"
+       role="status">
+    Menyemak kebenaran notifikasi...
+  </div>
+
+  <div id="testResult"
+       role="status">
+  </div>
+
+  <div id="permissionHelp"
+       class="info"
+       hidden>
+
+    <b>Cara mengaktifkan notifikasi</b>
+
+    <p>
+      Buka tetapan telefon → Apps →
+      Chrome → Notifications → Allow.
+    </p>
+
+    <p>
+      Kemudian buka website SJAM →
+      ikon sebelah alamat website →
+      Permissions → Notifications → Allow.
+    </p>
+
+    <p>
+      Kembali ke website dan tekan
+      Uji Notifikasi Chrome sekali lagi.
+    </p>
+
   </div>
 
 </div>
 
-</article>
-<article>
-  <h2><small id="month"></small>Statistik bulanan</h2>
-  <div id="monthlyStats"></div>
-</article>
-<article><h2>Statistik Penggunaan Kenderaan</h2><div id="vehicleStats"></div></article>
-</section>
-<section hidden><article><h2 id="title"></h2><button type="button" hidden id="editGPS" onclick="unlock(editing,true)">Sahkan GPS untuk edit meter selepas</button><p id="notice">Isi maklumat keluar dahulu. Selepas kembali di base, mana-mana staf boleh mengesahkan ketibaan menggunakan telefon masing-masing dalam lingkungan 100 meter dari pejabat. Koordinat telefon tidak disimpan.</p><form id="log">
-<label>Jenis Kenderaan<input name="kind" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
-<label>No. Pendaftaran<select name="plate" id="plate" required onchange="autoVehicle()"><option value="">Pilih No. Pendaftaran</option></select></label>
-<label class="wide">Tarikh perjalanan<input type="date" name="date" required></label>
-<label>Masa dari
-  <input
-    type="text"
-    name="start"
-    placeholder="HH:MM"
-    inputmode="none"
-    autocomplete="off"
-    class="sjam-time-input"
-    pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
-    onclick="openTimePicker(this)"
-    onbeforeinput="event.preventDefault()"
-    onkeydown="sjamTimeKey(event,this)"
-    required>
-</label>
+<!-- =====================================
+     STATUS FIREBASE
+====================================== -->
 
-<label>Masa hingga
-  <input
-    type="text"
-    name="end"
-    placeholder="HH:MM"
-    inputmode="none"
-    autocomplete="off"
-    class="sjam-time-input"
-    pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
-    onclick="openTimePicker(this)"
-    onbeforeinput="event.preventDefault()"
-    onkeydown="sjamTimeKey(event,this)"
-    required>
-</label>
-<label>Pemandu<input name="driver" required></label>
-<label>Pembantu (jika ada)<input name="helper"></label>
-<label class="wide">Tujuan dan laluan perjalanan<textarea name="trip" required placeholder="Contoh – Bertugas dari ibu pejabat ke stadium"></textarea></label>
-<label>Meter Sebelum (KM)<input name="before" required type="number" step=".1" min="0" placeholder="Bacaan terakhir"><span id="meterInfo" style="display:block;font-size:12px;color:#437d68;margin-top:5px;"></span></label>
-<label>Meter selepas (km)<input name="after" required type="number" step=".1" min="0"></label>
-<label>Jenis Bahan Api<input name="fuelType" placeholder="Automatik" readonly style="background:#edf3f7;"></label>
-<label>Kos Bahan Api (RM)<input name="fuel" type="number" step=".01" min="0" value="0"></label>
-<label class="wide">Jarak Perjalanan<br><output id="distance">—</output></label>
-<div class="wide" id="signature">Tandatangan pengguna<canvas width="1200" height="260"></canvas><button type="button" onclick="wipe()">Kosongkan tandatangan</button></div>
-<button type="button" onclick="resetLog();go(0)">Batal</button><button class="blue" id="saveLog">Simpan rekod</button>
-</form></article></section>
-<section hidden><article><h2>Rekod disimpan</h2><div class="actions"><input id="query" type="search" placeholder="Cari nombor plat, nama atau tujuan" oninput="list()"><input id="period" type="month" aria-label="Tapis bulan" oninput="list()"></div><p id="count"></p><button id="printBtn" class="green" onclick="print()">Cetak / Simpan PDF</button></article><div id="rows"></div></section>
+<div id="firebaseStatus">
+  Menyambung ke Firebase...
+</div>
+
+<details class="box" id="accessBox" hidden>
+
+  <summary>
+    Maklumat akses telefon
+  </summary>
+
+  <p>UID telefon ini</p>
+
+  <div id="staffUID"></div>
+
+  <button type="button" id="copyUID">
+    Salin UID
+  </button>
+
+  <div id="adminBox" hidden>
+
+    <p>Pengurusan akses staf</p>
+
+    <input
+      id="newUID"
+      placeholder="Masukkan UID staf">
+
+    <div class="grid">
+
+      <button
+        class="green"
+        id="approveStaff"
+        type="button">
+        Luluskan staf
+      </button>
+
+      <button
+        class="red"
+        id="removeStaff"
+        type="button">
+        Tarik akses
+      </button>
+
+    </div>
+
+  </div>
+
+</details>
+
+<!-- =====================================
+     SISTEM LOG KENDERAAN
+====================================== -->
+
+<div id="application" hidden>
+
+<nav>
+
+  <button onclick="go(0)">
+    Dashboard
+  </button>
+
+  <button onclick="go(1)">
+    Rekod Baharu
+  </button>
+
+  <button onclick="go(2)">
+    Rekod Disimpan
+  </button>
+
+  <button onclick="go(3)">
+    Pengurusan Kenderaan
+  </button>
+
+</nav>
+
+<!-- DASHBOARD -->
+
+<section>
+
+  <div class="grid">
+
+    <div class="card">
+
+      <strong id="yearCount">0</strong>
+
+      Rekod tahun ini
+
+    </div>
+
+    <div class="card">
+
+      <strong id="dayCount">0</strong>
+
+      Rekod hari ini
+
+    </div>
+
+  </div>
+
+  <br>
+
+  <div class="box">
+
+    <h2>Tindakan pantas</h2>
+
+    <button
+      class="blue"
+      onclick="go(1)">
+      ＋ Tambah rekod perjalanan
+    </button>
+
+    <button
+      class="green"
+      onclick="go(2)">
+      Lihat & cari rekod
+    </button>
+
+  </div>
+
+  <div class="box">
+
+    <h2>Perjalanan sedang berlangsung</h2>
+
+    <div id="ongoing"></div>
+
+    <div class="notification-box">
+
+      <div class="notification-title">
+        📍 Pemantauan GPS
+      </div>
+
+      <div id="gpsStatus" role="status">
+        Pemantauan GPS belum aktif.
+      </div>
+
+      <div id="gpsDistance">
+        Jarak dari pejabat —
+      </div>
+
+      <button
+        class="red"
+        id="stopGPSButton"
+        type="button"
+        hidden>
+        Hentikan Pemantauan GPS
+      </button>
+
+      <div class="info" id="gpsNote">
+        Pemantauan GPS Chrome memerlukan
+        halaman SJAM aktif dan kelihatan.
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="box">
+
+    <h2 id="monthTitle">
+      Statistik bulanan
+    </h2>
+
+    <div id="monthlyStats"></div>
+
+  </div>
+
+  <div class="box">
+
+    <h2>Statistik Penggunaan Kenderaan</h2>
+
+    <div id="vehicleStats"></div>
+
+  </div>
+
+</section>
+
+<!-- REKOD BAHARU -->
+
 <section hidden>
-<article><h2 id="vehicleTitle">Daftar Kenderaan Baharu</h2>
-<form id="vehicleForm">
-<label>No. Pendaftaran<input id="vehiclePlate" type="text" placeholder="Contoh: ACS 123" style="text-transform:uppercase;" required></label>
-<label>Jenis Kenderaan<select id="vehicleKind" required>
-<option value="">Pilih Jenis Kenderaan</option>
-<option value="Ambulans">Ambulans</option>
-<option value="Van">Van</option>
-<option value="Kereta">Kereta</option>
-<option value="4x4">4x4</option>
-<option value="Motosikal">Motosikal</option>
-<option value="Lain-lain">Lain-lain</option>
-</select></label>
-<label>Jenis Bahan Api<select id="vehicleFuel" required>
-<option value="">Pilih Bahan Api</option>
-<option value="Petrol">Petrol</option>
-<option value="Diesel">Diesel</option>
-</select></label>
-<label>Bacaan Meter Permulaan (KM)<input id="vehicleMeter" type="number" min="0" step="0.1" placeholder="Contoh: 125680" required></label>
-<button type="button" onclick="resetVehicleForm()">Batal</button>
-<button type="submit" class="green" id="vehicleSaveBtn">＋ Simpan Kenderaan</button>
-</form></article>
-<article><h2>Senarai Kenderaan Berdaftar</h2>
-<div id="vehicleCount" class="vehicle-count">Jumlah Kenderaan: 0</div>
-<div id="vehicleList"></div></article>
+
+  <div class="box">
+
+    <h2 id="formTitle">
+      Rekod perjalanan baharu
+    </h2>
+
+    <p class="info" id="formNotice"></p>
+
+    <form id="logForm">
+
+      <div class="grid">
+
+        <label>
+
+          Jenis Kenderaan
+
+          <input
+            name="kind"
+            placeholder="Automatik"
+            readonly>
+
+        </label>
+
+        <label>
+
+          No. Pendaftaran
+
+          <select name="plate" required>
+
+            <option value="">
+              Pilih kenderaan
+            </option>
+
+          </select>
+
+        </label>
+
+      </div>
+
+      <label>
+
+        Tarikh perjalanan
+
+        <input
+          name="date"
+          type="date"
+          required>
+
+      </label>
+
+      <div class="grid">
+
+        <label>
+
+          Masa dari
+
+          <input
+            name="start"
+            type="time"
+            required>
+
+        </label>
+
+        <label>
+
+          Masa hingga
+
+          <input
+            name="end"
+            type="time"
+            required>
+
+        </label>
+
+      </div>
+
+      <div class="grid">
+
+        <label>
+
+          Pemandu
+
+          <input
+            name="driver"
+            required>
+
+        </label>
+
+        <label>
+
+          Pembantu (jika ada)
+
+          <input name="helper">
+
+        </label>
+
+      </div>
+
+      <label>
+
+        Tujuan dan laluan perjalanan
+
+        <textarea
+          name="trip"
+          required
+          placeholder="Masukkan tujuan perjalanan">
+        </textarea>
+
+      </label>
+
+      <div class="grid">
+
+        <label>
+
+          Meter Sebelum (KM)
+
+          <input
+            name="before"
+            type="number"
+            step="0.1"
+            min="0"
+            required>
+
+          <span
+            id="meterInfo"
+            class="info">
+          </span>
+
+        </label>
+
+        <label>
+
+          Meter Selepas (KM)
+
+          <input
+            name="after"
+            type="number"
+            step="0.1"
+            min="0"
+            required>
+
+        </label>
+
+      </div>
+
+      <button
+        id="editGPS"
+        type="button"
+        class="green"
+        hidden>
+        Sahkan GPS untuk edit meter selepas
+      </button>
+
+      <div class="grid">
+
+        <label>
+
+          Jenis Bahan Api
+
+          <input
+            name="fuelType"
+            readonly>
+
+        </label>
+
+        <label>
+
+          Kos Bahan Api (RM)
+
+          <input
+            name="fuel"
+            type="number"
+            min="0"
+            step="0.01"
+            value="0">
+
+        </label>
+
+      </div>
+
+      <p>
+
+        <b>Jarak perjalanan</b>
+
+        <br>
+
+        <output id="distance">—</output>
+
+      </p>
+
+      <div id="signatureBox">
+
+        <label>Tandatangan pengguna</label>
+
+        <canvas
+          id="signature"
+          width="1000"
+          height="300">
+        </canvas>
+
+        <button
+          type="button"
+          onclick="wipeSignature()">
+          Kosongkan tandatangan
+        </button>
+
+      </div>
+
+      <div class="grid">
+
+        <button
+          type="button"
+          onclick="go(0)">
+          Batal
+        </button>
+
+        <button
+          class="blue"
+          type="submit"
+          id="saveLog">
+          Mulakan Perjalanan
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
 </section>
-<footer>Rekod anda telah berjaya disimpan.</footer></main><div id="paper"></div>
+
+<!-- REKOD DISIMPAN -->
+
+<section hidden>
+
+  <div class="box">
+
+    <h2>Rekod Disimpan</h2>
+
+    <input
+      type="search"
+      id="search"
+      placeholder="Cari nombor plat, nama atau tujuan">
+
+    <input
+      type="month"
+      id="period">
+
+    <p id="recordCount"></p>
+
+    <button
+      class="green"
+      id="printButton"
+      onclick="window.print()">
+      Cetak / Simpan PDF
+    </button>
+
+  </div>
+
+  <div id="records"></div>
+
+</section>
+
+<!-- PENGURUSAN KENDERAAN -->
+
+<section hidden>
+
+  <div class="box">
+
+    <h2 id="vehicleTitle">
+      Daftar Kenderaan Baharu
+    </h2>
+
+    <form id="vehicleForm">
+
+      <label>
+
+        No. Pendaftaran
+
+        <input
+          name="plate"
+          maxlength="32"
+          style="text-transform:uppercase"
+          placeholder="Contoh ABC 123"
+          required>
+
+      </label>
+
+      <label>
+
+        Jenis Kenderaan
+
+        <select name="kind">
+
+          <option>Ambulans</option>
+          <option>Van</option>
+          <option>Kereta</option>
+          <option>4x4</option>
+          <option>Motosikal</option>
+          <option>Lain-lain</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Jenis Bahan Api
+
+        <select name="fuel">
+
+          <option>Petrol</option>
+          <option>Diesel</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Bacaan Meter Permulaan (KM)
+
+        <input
+          name="meter"
+          type="number"
+          min="0"
+          step="0.1"
+          required>
+
+      </label>
+
+      <div class="grid">
+
+        <button
+          type="button"
+          onclick="resetVehicle()">
+          Batal
+        </button>
+
+        <button
+          class="green"
+          type="submit">
+          Simpan Kenderaan
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <div class="box">
+
+    <h2 id="vehicleCount">
+      Senarai Kenderaan
+    </h2>
+
+    <div id="vehicleList"></div>
+
+  </div>
+
+</section>
+
+</div>
+
+<footer>
+  SJAM E-BUKU LOG • V5.0
+</footer>
+
+</main>
+
+<div id="printArea"></div>
+
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBJpP7O7F8ycZHwD5I3wjsGvR-r4eFXacw",
-  authDomain: "sjam-e-buku-log.firebaseapp.com",
-  projectId: "sjam-e-buku-log",
-  storageBucket: "sjam-e-buku-log.firebasestorage.app",
-  messagingSenderId: "243343739633",
-  appId: "1:243343739633:web:05a0780ba01552ebe5f750"
+
+'use strict';
+
+// ========================================
+// FUNGSI ASAS
+// ========================================
+
+const el=id=>document.getElementById(id);
+
+const text=(id,value)=>{
+  el(id).textContent=value;
 };
-const office={lat:6.0975625,lon:102.2465625,radius:100}; // 36XW+2J Kota Bharu
-let active=[], returning=null, verifiedUntil=0, gpsTimer, requestNo=0;
-let db, room, ready=false, busy=false, page=0, editing=null, editingVehicle=null;
-let data=[], vehicles=[], signed=false, drawing=false, imgVersion=0;
-const el=id=>document.getElementById(id), f=el('log'), v=f.elements;
-const vf=el('vehicleForm'), c=f.querySelector('canvas'), ctx=c.getContext('2d');
-const main=f.closest('main'), nav=main.previousElementSibling;
-const statusBox=el('firebaseStatus'), uidBox=el('staffUID');
-const sections=[...main.querySelectorAll(':scope > section')];
-const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
-const plateKey=s=>String(s).toUpperCase().replace(/\s+/g,'');
-const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const money=x=>Number(x||0).toFixed(2);
-const validSig=s=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s);
-const legs=r=>r.date+' '+r.start;
-const summary=main.querySelector('footer');
-summary.textContent='Rekod dikongsi melalui Cloud Firestore.';
-const importBtn=document.createElement('button');
-importBtn.type='button';
-importBtn.textContent='Import rekod lama dari pelayar ini';
-importBtn.onclick=importOld;
-importBtn.hidden=true;
-uidBox.hidden=true;
-uidBox.style.display='none';
-// ========================================
-// SJAM - PAPAR DASHBOARD TERUS
-// ========================================
 
-let sjamFirstLoad = true;
+const nativeAndroid=
+  typeof window.SJAMAndroid?.postMessage
+  ==='function';
 
-function statusMsg(text,color='#fff3cd'){
+function sendAndroid(action,fields={}){
 
-  // Sembunyikan mesej loading permulaan
-  if(
-    sjamFirstLoad &&
-    color === '#fff3cd'
-  ){
-    return;
-  }
+  if(!nativeAndroid)return;
 
-  statusBox.style.display = 'block';
-  statusBox.textContent = text;
-  statusBox.style.background = color;
-  statusBox.style.color = '#21394d';
-
-}
-
-function gate(ok){
-
-  ready = ok;
-
-  // Dashboard terus kelihatan
-  main.style.display = '';
-  nav.style.display = '';
-
-  // Elakkan tindakan sebelum data bersedia
-  main.inert = !ok || busy;
-  nav.inert = !ok || busy;
-
-  if(ok){
-
-    sjamFirstLoad = false;
-
-  }else{
-
-    el('paper').replaceChildren();
-
-  }
-
-}
-function go(i){
- if(!ready||busy)return;
- if(i!==page){requestNo++;el('gpsInfo').textContent=''}
- if(i!==1 && returning)resetLog();
- page=i;
- sections.forEach((s,j)=>s.hidden=i!==j);
- nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j));
- el('title').textContent=returning?'Tamatkan perjalanan':editing?'Edit rekod':'Rekod perjalanan baharu';
- dashboard();list();scrollTo(0,0);
-}
-const departure=['plate','kind','date','start','driver','helper','trip','before','fuelType'];
-function setMode(){
- const start=!returning&&!editing;
- for(const k of departure)v.namedItem(k).disabled=!!returning;
- for(const k of ['after','end','fuel'])v.namedItem(k).disabled=start;
- v.after.readOnly=!!editing;
- v.after.placeholder=start?'GPS pejabat diperlukan':'';
- el('signature').hidden=start;
- el('notice').textContent=start?'Isi maklumat keluar dahulu. Selepas kembali, buka Dashboard pada pelayar yang sama untuk sahkan lokasi dalam 100 m dari pejabat. Lokasi telefon tidak disimpan.':returning?'Lokasi disahkan. Isi maklumat pulang dan tandatangan. GPS akan disemak semula semasa menyimpan.':'Meter selepas dikunci. Untuk membetulkan bacaan, sahkan lokasi pejabat.';
- el('saveLog').textContent=start?'Mulakan Perjalanan':returning?'Tamatkan & Simpan Perjalanan':'Simpan rekod';
- el('editGPS').hidden=!editing;
-}
-function distanceM(lat,lon){
- const rad=Math.PI/180;
- const h=Math.sin((lat-office.lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(office.lat*rad)*Math.sin((lon-office.lon)*rad/2)**2;
- return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));
-}
-async function checkGPS(){
- if(!window.isSecureContext||!navigator.geolocation)throw Error('Buka laman HTTPS yang membenarkan lokasi telefon.');
- const p=await new Promise((ok,fail)=>navigator.geolocation.getCurrentPosition(ok,e=>fail(Error(e.code===1?'Benarkan akses lokasi tepat dalam pelayar dan pastikan laman membenarkan GPS.':'Lokasi tidak diperoleh. Hidupkan GPS dan cuba lagi di kawasan terbuka.')),{enableHighAccuracy:true,maximumAge:0,timeout:20000}));
- const {latitude,longitude,accuracy}=p.coords;
- if(![latitude,longitude,accuracy,p.timestamp].every(Number.isFinite)||accuracy<0||Date.now()-p.timestamp>30000)throw Error('Bacaan lokasi tidak sah atau sudah luput.');
- const d=distanceM(latitude,longitude);
- if(!Number.isFinite(d)||d>office.radius)throw Error('Jarak dari pejabat kira-kira '+Math.round(d)+' m. Sila cuba lagi dalam lingkungan 100 m.');
- if(d+accuracy>office.radius)throw Error('Lokasi kurang tepat (±'+Math.ceil(accuracy)+' m). Cuba lagi lebih dekat dengan pejabat di kawasan terbuka.');
-}
-function renderActive(){
- const root=el('ongoing');root.replaceChildren();
- if(!active.length)root.textContent='Tiada perjalanan sedang berlangsung.';
- for(const a of active){
-  const box=document.createElement('div');box.className='vehicle-box';
-  box.innerHTML='<b>'+esc(a.plate)+' · Sedang keluar</b><p>'+esc(a.driver)+' · '+esc(a.date)+' · '+esc(a.start)+'</p><p>'+esc(a.trip)+'<br>Meter sebelum '+esc(a.before)+' km</p>';
-  if(a.status === 'aktif'){
-   const btn=document.createElement('button');btn.className='blue';btn.textContent='Sahkan Tiba di Pejabat';
-   // BUTANG ASAL SAHKAN TIBA
-
-btn.onclick=()=>unlock(a,false);
-
-box.append(btn);
-
-
-// BUTANG NOTIFIKASI GOOGLE CHROME
-
-if(!isSjamAndroid()){
-
-  const gpsButton =
-    document.createElement('button');
-
-  gpsButton.type = 'button';
-
-  gpsButton.className = 'green';
-
-  gpsButton.style.marginTop = '10px';
-
-  gpsButton.style.width = '100%';
-
-  gpsButton.textContent =
-    '🔔 Aktifkan Notifikasi 100 Meter';
-
-  gpsButton.onclick = ()=>{
-
-    startChromeMonitoring(a);
-
-  };
-
-  box.append(gpsButton);
-
-}
-  }
-  root.append(box);
- }
-}
-function expireGPS(){
- verifiedUntil=0;
- if(editing){v.after.readOnly=true;el('editGPS').hidden=false;return}
- if(returning){resetLog();go(0);el('gpsInfo').textContent='Sila sahkan semula lokasi pejabat.'}
-}
-async function unlock(a,isEdit){
- if(busy||!ready)return;
- const token=++requestNo;
- const msg=el(isEdit?'notice':'gpsInfo');
- msg.textContent='Menyemak lokasi telefon…';
- try{
-  await checkGPS();
-  if(token!==requestNo||!ready||busy||page!==(isEdit?1:0))return;
-  if(isEdit){
-   if(editing!==a)return;
-   el('editGPS').hidden=true;v.after.readOnly=false;
-   msg.textContent='Lokasi disahkan. GPS disemak semula apabila bacaan diubah.';
-  }else{
-   if(!active.some(x=>x.id===a.id&&x.rev===a.rev))throw Error('Rekod telah berubah.');
-   msg.textContent='';resetLog();returning=a;setMode();renderVehicles();choose(a.plate);
-   for(const k of departure)v.namedItem(k).value=a[k]??'';
-     v.end.value=new Date(Date.now()+28800000).toISOString().slice(11,16);
-
-   // Buka Meter Selepas apabila GPS berjaya disahkan
-   v.after.disabled=false;
-   v.after.readOnly=false;
-   v.after.value='';
-   v.after.placeholder='Masukkan bacaan meter terkini';
-
-   calc();
-   go(1); 
- }
-  clearTimeout(gpsTimer);verifiedUntil=Date.now()+600000;
-  gpsTimer=setTimeout(expireGPS,600000);
-  v.after.focus();
- }catch(e){if(token===requestNo)msg.textContent=e.message}
-}
-// ========================================
-// SJAM - TAMATKAN PERJALANAN SEMUA TELEFON
-// ========================================
-
-async function finish(a,r){
-
-  const trips = room.collection('trips');
-
-  const src = trips.doc(a.id);
-
-  const uid = firebase.auth().currentUser?.uid;
-
-  if(!uid){
-    throw new Error('Firebase belum bersedia.');
-  }
-
-  if(!a.rev || !/^[A-Za-z0-9]{20}$/.test(a.rev)){
-    throw new Error('ID perjalanan tidak sah.');
-  }
-
-  const dst = trips.doc(a.rev);
-
-  const newRev = trips.doc().id;
-
-  await db.runTransaction(async tx=>{
-
-    const old = await tx.get(src);
-
-    if(!old.exists){
-
-      throw new Error(
-        'Perjalanan ini telah ditamatkan oleh staf lain.'
-      );
-
-    }
-
-    const current = old.data();
-
-    if(
-      current.status !== 'aktif' ||
-      current.rev !== a.rev
-    ){
-
-      throw new Error(
-        'Rekod perjalanan telah berubah. Sila buka semula.'
-      );
-
-    }
-
-    const completed = await tx.get(dst);
-
-    if(completed.exists){
-
-      throw new Error(
-        'Perjalanan ini sudah disimpan.'
-      );
-
-    }
-
-    // Simpan rekod perjalanan selesai
-
-    tx.set(dst,{
-
-      ...r,
-
-      id:dst.id,
-
-      owner:uid,
-
-      startedBy:current.owner,
-
-      finishedBy:uid,
-
-      sourceTripId:src.id,
-
-      sourceRev:current.rev,
-
-      status:'selesai',
-
-      rev:newRev
-
-    });
-
-    // Buang rekod aktif selepas rekod selesai disediakan
-
-    tx.delete(src);
-
-  });
-
-}
-function dashboard(){
- renderActive();
- const t=today(), month=data.filter(r=>r.date.startsWith(t.slice(0,7)));
- el('year').textContent=data.filter(r=>r.date.startsWith(t.slice(0,4))).length;
- el('day').textContent=data.filter(r=>r.date===t).length;
- el('month').textContent=new Date(t).toLocaleDateString('ms-MY',{month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
- const groups=new Map();
- for(const r of month){
-  const id=plateKey(r.plate), a=groups.get(id)||{plate:r.plate,n:0,k:0,s:0};
-  const cost=Math.round(Number(r.fuel||0)*100);
-  a.n++;a.k+=Number(r.km);a.s+=cost;
-  groups.set(id,a);
- }
-
- // Satu pasangan kad bagi setiap ambulans berdaftar, termasuk yang belum keluar.
- const ambulances=new Map();
- for(const vehicle of vehicles){
-  if(String(vehicle.kind).trim().toLowerCase()==='ambulans'){
-   ambulances.set(plateKey(vehicle.plate),vehicle.plate);
-  }
- }
- el('monthlyStats').innerHTML=[...ambulances].map(([id,plate])=>{
-  const stats=groups.get(id)??{k:0,s:0};
-  return '<div><h3 class="vehicle-plate">'+esc(plate)+'</h3>'+
-   '<div class="grid">'+
-   '<div class="card"><strong>'+stats.k.toFixed(1)+'</strong>Jarak (km)</div>'+
-   '<div class="card"><strong>'+money(stats.s/100)+'</strong>Jumlah Kos Bahan Api (RM)</div>'+
-   '</div></div>';
- }).join('')||'<div class="vehicle-empty">Tiada ambulans berdaftar.</div>';
-
- el('vehicleStats').innerHTML=[...groups.values()].map(a=>
- '<div class="vehicle-box"><b>'+esc(a.plate)+'</b><p>'+a.n+' kali keluar · '+a.k.toFixed(1)+' km · RM '+money(a.s/100)+'</p></div>').join('')||'Tiada perjalanan bulan ini.';
-}
-function renderVehicles(){
- el('vehicleCount').textContent='Jumlah Kenderaan: '+vehicles.length;
- const root=el('vehicleList');root.replaceChildren();
- for(const a of vehicles){
-  const box=document.createElement('div');box.className='vehicle-box';
-  box.innerHTML='<b>'+esc(a.plate)+'</b><p>'+esc(a.kind)+' · '+esc(a.fuel)+' · Meter permulaan '+esc(a.meter)+' km</p>';
-  buttons(box,()=>{editingVehicle=a;el('vehiclePlate').value=a.plate;el('vehiclePlate').readOnly=true;
-   el('vehicleKind').value=a.kind;el('vehicleFuel').value=a.fuel;el('vehicleMeter').value=a.meter;
-   el('vehicleTitle').textContent='Edit kenderaan';el('vehicleSaveBtn').textContent='Kemas kini';vf.scrollIntoView();},
-   ()=>removeItem('vehicles',a));root.append(box);
- }
- const old=v.plate.value;
- v.plate.replaceChildren(new Option(vehicles.length?'Pilih No. Pendaftaran':'Daftar kenderaan dahulu',''));
- for(const a of vehicles){
-  const opt=new Option(a.plate,a.plate);
-  if(!editing&&!returning&&active.some(r=>plateKey(r.plate)===plateKey(a.plate))){
-   opt.disabled=true;opt.text+=' (sedang keluar)';
-  }
-  v.plate.add(opt);
- }
- if(old)choose(old);
- if(!editing && !returning && old)autoVehicle();
-}
-function choose(p){
- const a=vehicles.find(x=>plateKey(x.plate)===plateKey(p));
- if(!a && (editing||returning))v.plate.add(new Option(p+' (lama)',p));
- v.plate.value=a?a.plate:(editing||returning)?p:'';
-}
-function buttons(root,edit,del){
- const box=document.createElement('div');box.className='vehicle-buttons';
- for(const [label,fn,style] of [['Edit',edit,'vehicle-edit'],['Padam',del,'vehicle-delete']]){
-  const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=fn;box.append(b);
- }root.append(box);
-}
-function resetVehicleForm(){
- editingVehicle=null;vf.reset();el('vehiclePlate').readOnly=false;
- el('vehicleTitle').textContent='Daftar Kenderaan Baharu';el('vehicleSaveBtn').textContent='Simpan Kenderaan';
-}
-function autoVehicle(){
- const a=vehicles.find(x=>x.plate===v.plate.value);
- v.kind.value=a?.kind||'';v.fuelType.value=a?.fuel||'';
- const time=v.date.value+' '+(v.start.value||'24:00');
- const prev=a&&data.find(r=>plateKey(r.plate)===plateKey(a.plate)&&r.id!==editing?.id&&legs(r)<time);
- v.before.value=prev?.after??a?.meter??'';
- el('meterInfo').textContent=a?(prev?'Bacaan terakhir':'Meter permulaan')+' '+v.before.value+' km':'';
- calc();
-}
-v.plate.onchange=()=>{v.after.value='';autoVehicle()};
-v.date.onchange=v.start.onchange=()=>{if(!editing&&!returning&&v.plate.value)autoVehicle()};
-function calc(){
- const a=v.before.value,b=v.after.value;
- v.after.setCustomValidity(b&&+b<+a?'Meter selepas lebih rendah daripada meter sebelum.':'');
- el('distance').value=a&&b&&+b>=+a?(b-a).toFixed(1)+' km':'—';
-}
-f.oninput=calc;
-function wipe(){imgVersion++;ctx.clearRect(0,0,c.width,c.height);signed=drawing=false}
-function point(e){const b=c.getBoundingClientRect();return [(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]}
-c.onpointerdown=e=>{imgVersion++;c.setPointerCapture(e.pointerId);drawing=true;ctx.beginPath();ctx.moveTo(...point(e));ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#153856'};
-c.onpointermove=e=>{if(drawing){ctx.lineTo(...point(e));ctx.stroke();signed=true}};
-c.onpointerup=c.onpointercancel=()=>drawing=false;
-function resetLog(){requestNo++;clearTimeout(gpsTimer);verifiedUntil=0;returning=null;editing=null;setMode();f.reset();v.plate.value='';v.date.value=today();el('meterInfo').textContent='';wipe();calc();renderVehicles()}
-function editTrip(r){
- resetLog();editing=r;setMode();renderVehicles();choose(r.plate);
- for(const k of ['kind','date','start','end','driver','helper','trip','before','after','fuelType','fuel'])v.namedItem(k).value=r[k]??'';
- const img=new Image(), n=imgVersion;
- img.onload=()=>{if(n===imgVersion){ctx.drawImage(img,0,0);signed=true}};
- if(validSig(r.sig))img.src=r.sig;
- calc();go(1);
-}
-function list(){
- if(!ready)return;
- const q=el('query').value.trim().toLowerCase();
- const rows=data.filter(r=>r.date.startsWith(el('period').value)&&[r.kind,r.plate,r.driver,r.helper,r.trip,r.date].join(' ').toLowerCase().includes(q));
- el('count').textContent=rows.length+' rekod ditemui';el('printBtn').disabled=!rows.length;
- const root=el('rows');root.replaceChildren();let table='';
- for(const r of rows){
-  const car=r.plate+' · '+r.kind,d=r.date.split('-').reverse().join('/'),time=r.start+' – '+r.end,crew=[r.driver,r.helper].filter(Boolean).join(' / ');
-  const img=validSig(r.sig)?'<img alt="Tandatangan" src="'+r.sig+'">':'—';
-  const a=document.createElement('article');
-  a.innerHTML='<h2>'+esc(car)+'</h2><p>'+esc(d+' · '+time)+'</p><b>'+esc(crew)+'</b><p>'+esc(r.trip)+'</p><p>'+esc('Meter '+r.before+' – '+r.after+' · '+r.km+' km · '+(r.fuelType||'Bahan api')+' RM '+money(r.fuel))+'</p>'+img;
-  buttons(a,()=>editTrip(r),()=>removeItem('trips',r));root.append(a);
-  table+='<tr><td>'+[d,car,r.before,time,crew,r.trip,r.after,r.km,r.fuelType||'-',money(r.fuel)].map(esc).join('</td><td>')+'</td><td>'+img+'</td></tr>';
- }
- el('paper').innerHTML='<h2>St. John Ambulans Malaysia · Kawasan Kelantan Utara, Kota Bharu<br>Butir-butir Penggunaan Kenderaan</h2><table><thead><tr><th>Tarikh<th>Kenderaan / Plat<th>Meter sebelum<th>Masa<th>Pemandu / Pembantu<th style="width:20%">Tujuan dan perjalanan<th>Meter selepas<th>KM<th>Bahan api<th>RM<th>Tandatangan</tr></thead>'+table+'</table><p>Disahkan dan disemak oleh ____________________ Tarikh __________</p>';
-}
-async function run(work,done){
- if(!ready||busy)return;
- busy=true;main.inert=true;nav.inert=true;
- statusMsg('Sedang menyimpan. Tunggu pengesahan Firebase…');
- let ok=false;
- try{await work();ok=true}
- catch(e){alert('Proses tidak selesai. '+(e.code||e.message))}
- finally{busy=false;main.inert=false;nav.inert=false;if(ready)showReady()}
- if(ok&&ready)done();
-}
-function writeDoc(group,id,value,old,skip=false){
- const ref=room.collection(group).doc(id);
- const user=firebase.auth().currentUser;
- if(!user||!ready)throw new Error('Firebase belum bersedia.');
- return db.runTransaction(async tx=>{
-  const snap=await tx.get(ref);
-  if(skip&&snap.exists)return false;
-  if(old){
-   if(!snap.exists||snap.data().rev!==old.rev)throw new Error('Rekod telah berubah. Sila buka semula.');
-   // Semua staf yang dibenarkan oleh Firebase
-// boleh edit dan padam rekod perjalanan.
-
-if(group!=='trips' && snap.data().owner!==user.uid){
-  throw new Error(
-    'Hanya pencipta boleh mengubah maklumat kenderaan ini.'
+  window.SJAMAndroid.postMessage(
+    JSON.stringify({
+      action,
+      ...fields
+    })
   );
-} 
- }else if(snap.exists){
-   throw new Error('Rekod ini sudah wujud.');
-  }
-  if(value){
-   tx.set(ref,{
-  ...value,
-  id:id,
-  owner:old ? (snap.data().owner || user.uid) : user.uid,
-  rev:room.collection(group).doc().id
-});
-  }else{
-   tx.delete(ref);
-  }
-  return true;
- });
+
 }
-function removeItem(group,r){
- if(group==='vehicles'&&active.some(x=>plateKey(x.plate)===plateKey(r.plate)))return alert('Tamatkan perjalanan dahulu.');
- if(!confirm('Padam '+r.plate+' daripada senarai ini untuk semua staf?'))return;
- run(()=>writeDoc(group,r.id,null,r),()=>{
-  if(group==='vehicles'&&editingVehicle?.id===r.id)resetVehicleForm();
-  if(group==='trips'&&editing?.id===r.id)resetLog();
- });
-}
+
 // ========================================
-// SJAM - SIMPAN MAKLUMAT KENDERAAN
+// NOTIFIKASI CHROME
+// BEBAS DARIPADA FIREBASE DAN GPS
 // ========================================
 
-vf.onsubmit = e => {
+let workerTask=null;
 
-  e.preventDefault();
+let testingNotification=false;
 
-  const plate = el('vehiclePlate')
-    .value
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g,' ');
+const iconURL=new URL(
+  './app/src/main/res/drawable-nodpi/ic_sjam.png',
+  document.baseURI
+).href;
 
-  const id = plateKey(plate);
+function permission(){
 
-  if(!/^[A-Z0-9-]{1,32}$/.test(id)){
+  if(!('Notification' in window)){
+    return 'unsupported';
+  }
 
-    return alert(
-      'Semak nombor plat. Guna huruf, angka, ruang atau sempang.'
+  return Notification.permission;
+
+}
+
+function updatePermission(){
+
+  const box=el('permissionStatus');
+
+  if(nativeAndroid){
+
+    box.textContent=
+      'Notifikasi diurus melalui aplikasi Android.';
+
+    return;
+
+  }
+
+  switch(permission()){
+
+    case 'granted':
+
+      box.textContent=
+        '🟢 Notifikasi dibenarkan (granted)';
+
+      box.style.color='#168044';
+
+      break;
+
+    case 'denied':
+
+      box.textContent=
+        '🔴 Notifikasi disekat (denied)';
+
+      box.style.color='#bd3030';
+
+      break;
+
+    case 'default':
+
+      box.textContent=
+        '🟠 Tekan butang ujian untuk memberikan kebenaran.';
+
+      box.style.color='#946000';
+
+      break;
+
+    default:
+
+      box.textContent=
+        '🔴 Gunakan Google Chrome melalui HTTPS.';
+
+      box.style.color='#bd3030';
+
+  }
+
+}
+
+// ========================================
+// SERVICE WORKER
+// ========================================
+
+async function prepareWorker(){
+
+  if(!window.isSecureContext){
+
+    throw new Error(
+      'Website mesti menggunakan HTTPS.'
     );
 
   }
 
-  const r = {
+  if(!('serviceWorker' in navigator)){
 
-    plate:plate,
+    throw new Error(
+      'Service Worker tidak disokong.'
+    );
 
-    kind:el('vehicleKind').value,
+  }
 
-    fuel:el('vehicleFuel').value,
+  if(workerTask)return workerTask;
 
-    meter:Number(el('vehicleMeter').value)
+  workerTask=(async()=>{
 
-  };
+    const registration=
+      await navigator.serviceWorker.register(
+        './sw.js',
+        {
+          scope:'./',
+          updateViaCache:'none'
+        }
+      );
+
+    for(let i=0;i<100;i++){
+
+      if(
+        registration.active?.state
+        ==='activated'
+      ){
+
+        return registration;
+
+      }
+
+      await new Promise(
+        resolve=>setTimeout(resolve,100)
+      );
+
+    }
+
+    throw new Error(
+      'Service Worker belum aktif. Semak fail sw.js.'
+    );
+
+  })();
+
+  try{
+
+    return await workerTask;
+
+  }finally{
+
+    workerTask=null;
+
+  }
+
+}
+
+// ========================================
+// HANTAR NOTIFIKASI SEBENAR
+// ========================================
+
+async function showSJAMNotification(
+  trip=null,
+  validate=()=>true
+){
+
+  if(permission()!=='granted'){
+
+    throw new Error(
+      'Notifikasi belum dibenarkan.'
+    );
+
+  }
+
+  const registration=await prepareWorker();
+
+  if(!validate())return false;
+
+  const title=trip
+    ? '🚑 SJAM • '+trip.plate
+    : 'SJAM E-BUKU LOG';
+
+  const body=trip
+
+    ? 'Anda telah memasuki kawasan 100 meter '+
+      'dari pejabat SJAM. Sila lengkapkan '+
+      'bacaan meter selepas meletakkan kenderaan.'
+
+    : 'Ujian notifikasi Chrome SJAM berjaya.';
+
+  await registration.showNotification(
+
+    title,
+
+    {
+
+      body:body,
+
+      icon:iconURL,
+
+      tag:trip
+        ? 'sjam-arrival-'+trip.rev
+        : 'sjam-test-'+Date.now(),
+
+      timestamp:Date.now(),
+
+      silent:false,
+
+      vibrate:[500,200,500,200,500],
+
+      data:{
+
+        type:trip?'ARRIVAL':'TEST',
+
+        page:location.pathname,
+
+        url:'./',
+
+        tripId:trip?.id||'',
+
+        rev:trip?.rev||''
+
+      }
+
+    }
+
+  );
+
+  return true;
+
+}
+
+// ========================================
+// BUTANG UJI NOTIFIKASI
+// ========================================
+
+async function testNotification(){
+
+  if(testingNotification)return;
+
+  if(nativeAndroid){
+
+    sendAndroid('TEST');
+
+    return;
+
+  }
+
+  testingNotification=true;
+
+  const button=el('testButton');
+
+  const result=el('testResult');
+
+  button.disabled=true;
+
+  el('permissionHelp').hidden=true;
+
+  result.style.color='#345267';
+
+  result.textContent=
+    '⏳ Sedang menyediakan notifikasi...';
+
+  try{
+
+    if(!window.isSecureContext){
+
+      throw new Error(
+        'Sila buka website melalui HTTPS.'
+      );
+
+    }
+
+    if(!('Notification' in window)){
+
+      throw new Error(
+        'Gunakan Google Chrome biasa.'
+      );
+
+    }
+
+    let p=Notification.permission;
+
+    // Kebenaran diminta terus daripada klik.
+
+    if(p==='default'){
+
+      p=await Notification.requestPermission();
+
+    }
+
+    if(
+      p!=='granted' ||
+      Notification.permission!=='granted'
+    ){
+
+      el('permissionHelp').hidden=false;
+
+      throw new Error(
+        'Chrome belum memberikan kebenaran. '+
+        'Hasil: '+p+
+        ' | Status: '+Notification.permission
+      );
+
+    }
+
+    await showSJAMNotification();
+
+    result.style.color='#168044';
+
+    result.textContent=
+      '✅ Ujian dihantar ke Chrome. '+
+      'Semak panel notifikasi telefon.';
+
+    if(
+      typeof monitoringTrip!=='undefined' &&
+      monitoringTrip
+    ){
+
+      startMonitoring(monitoringTrip);
+
+    }
+
+  }catch(error){
+
+    result.style.color='#bd3030';
+
+    result.textContent='❌ '+error.message;
+
+    console.error(error);
+
+  }finally{
+
+    button.disabled=false;
+
+    testingNotification=false;
+
+    updatePermission();
+
+  }
+
+}
+
+el('testButton').onclick=testNotification;
+
+updatePermission();
+
+if(nativeAndroid){
+
+  text(
+    'testButton',
+    '🔔 Uji Notifikasi Android'
+  );
+
+  text(
+    'gpsNote',
+    'GPS Android menggunakan lokasi tepat '+
+    'sepanjang perjalanan.'
+  );
+
+}else{
+
+  if(
+    window.isSecureContext &&
+    'serviceWorker' in navigator
+  ){
+
+    prepareWorker().catch(console.warn);
+
+  }
+
+}
+
+window.addEventListener(
+  'focus',
+  updatePermission
+);
+
+</script>
+
+<script>
+
+// ========================================
+// FIREBASE ASAL SJAM
+// ========================================
+
+const firebaseConfig={
+
+  apiKey:
+    "AIzaSyBJpP7O7F8ycZHwD5I3wjsGvR-r4eFXacw",
+
+  authDomain:
+    "sjam-e-buku-log.firebaseapp.com",
+
+  projectId:
+    "sjam-e-buku-log",
+
+  storageBucket:
+    "sjam-e-buku-log.firebasestorage.app",
+
+  messagingSenderId:
+    "243343739633",
+
+  appId:
+    "1:243343739633:web:05a0780ba01552ebe5f750"
+
+};
+
+// ========================================
+// KOORDINAT PEJABAT SJAM
+// ========================================
+
+const office={
+
+  lat:6.0975625,
+
+  lon:102.2465625,
+
+  radius:100
+
+};
+
+let db;
+
+let room;
+
+let uid;
+
+let ready=false;
+
+let busy=false;
+
+let page=0;
+
+let active=[];
+
+let data=[];
+
+let vehicles=[];
+
+let editing=null;
+
+let returning=null;
+
+let editingVehicle=null;
+
+let verifiedUntil=0;
+
+const form=el('logForm');
+
+const v=form.elements;
+
+const vehicleForm=el('vehicleForm');
+
+const car=vehicleForm.elements;
+
+const canvas=el('signature');
+
+const ctx=canvas.getContext('2d');
+
+const sections=[
+  ...document.querySelectorAll('section')
+];
+
+const departure=[
+
+  'kind',
+
+  'plate',
+
+  'date',
+
+  'start',
+
+  'driver',
+
+  'helper',
+
+  'trip',
+
+  'before',
+
+  'fuelType'
+
+];
+
+const malaysiaTime=()=>new Date(
+  Date.now()+28800000
+).toISOString();
+
+const today=()=>malaysiaTime().slice(0,10);
+
+const plateKey=s=>String(s)
+  .toUpperCase()
+  .replace(/\s+/g,'');
+
+const money=x=>Number(x||0).toFixed(2);
+
+const esc=x=>String(x??'')
+  .replaceAll('&','&amp;')
+  .replaceAll('<','&lt;')
+  .replaceAll('>','&gt;')
+  .replaceAll('"','&quot;');
+
+const validSignature=s=>
+  /^data:image\/png;base64,[A-Za-z0-9+/=]+$/
+  .test(s);
+
+const docRef=(group,id)=>
+  room.collection(group).doc(id);
+
+const newRevision=()=>
+  room.collection('trips').doc().id;
+
+// ========================================
+// STATUS SISTEM
+// ========================================
+
+function statusMessage(message,success=false){
+
+  const box=el('firebaseStatus');
+
+  box.textContent=message;
+
+  box.style.background=success
+    ? '#d9f1e3'
+    : '#fff3cd';
+
+}
+
+function createButton(
+  root,label,callback,style=''
+){
+
+  const b=document.createElement('button');
+
+  b.type='button';
+
+  b.textContent=label;
+
+  b.className=style;
+
+  b.onclick=callback;
+
+  root.append(b);
+
+  return b;
+
+}
+
+function createRecord(root,html){
+
+  const box=document.createElement('div');
+
+  box.className='record';
+
+  box.innerHTML=html;
+
+  root.append(box);
+
+  return box;
+
+}
+
+// ========================================
+// NAVIGASI
+// ========================================
+
+function go(index){
+
+  if(busy)return;
+
+  if(page===1 && index!==1){
+
+    resetLog();
+
+  }
+
+  if(index===1 && page!==1 &&
+     !editing && !returning){
+
+    resetLog();
+
+  }
+
+  page=index;
+
+  sections.forEach((section,i)=>{
+
+    section.hidden=i!==index;
+
+  });
+
+  document.querySelectorAll('nav button')
+    .forEach((button,i)=>{
+
+      button.classList.toggle(
+        'active',
+        i===index
+      );
+
+    });
+
+  window.scrollTo(0,0);
+
+}
+
+// ========================================
+// PROSES FIREBASE
+// ========================================
+
+async function run(work,done=()=>{}){
+
+  if(!ready||busy)return;
+
+  busy=true;
+
+  el('application').inert=true;
+
+  let success=false;
+
+  try{
+
+    await work();
+
+    success=true;
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      'Proses tidak berjaya. '+
+      error.message
+    );
+
+  }finally{
+
+    busy=false;
+
+    el('application').inert=false;
+
+  }
+
+  if(success&&ready){
+
+    done();
+
+  }
+
+}
+
+function checkRecord(snapshot,old){
+
+  if(old){
+
+    if(
+      !snapshot.exists ||
+      snapshot.data().rev!==old.rev
+    ){
+
+      throw new Error(
+        'Rekod telah berubah. Sila buka semula.'
+      );
+
+    }
+
+  }else if(snapshot.exists){
+
+    throw new Error(
+      'Rekod sudah wujud.'
+    );
+
+  }
+
+}
+
+async function writeRecord(
+  group,id,value,old=null
+){
+
+  await db.runTransaction(async tx=>{
+
+    const ref=docRef(group,id);
+
+    const snapshot=await tx.get(ref);
+
+    checkRecord(snapshot,old);
+
+    if(!value){
+
+      tx.delete(ref);
+
+      return;
+
+    }
+
+    if(
+      group==='trips' &&
+      value.status==='aktif'
+    ){
+
+      const vehicle=await tx.get(
+        docRef('vehicles',value.vehicleId)
+      );
+
+      if(!vehicle.exists){
+
+        throw new Error(
+          'Kenderaan tidak ditemui.'
+        );
+
+      }
+
+    }
+
+    tx.set(ref,{
+
+      ...value,
+
+      id:id,
+
+      owner:old?old.owner:uid,
+
+      rev:newRevision()
+
+    });
+
+  });
+
+}
+
+// ========================================
+// PENGURUSAN KENDERAAN
+// ========================================
+
+function resetVehicle(){
+
+  editingVehicle=null;
+
+  vehicleForm.reset();
+
+  car.plate.readOnly=false;
+
+  text(
+    'vehicleTitle',
+    'Daftar Kenderaan Baharu'
+  );
+
+}
+
+vehicleForm.onsubmit=e=>{
+
+  e.preventDefault();
+
+  const r=Object.fromEntries(
+    new FormData(vehicleForm)
+  );
+
+  r.plate=r.plate.trim()
+    .toUpperCase()
+    .replace(/\s+/g,' ');
+
+  r.meter=Number(r.meter);
+
+  const id=plateKey(r.plate);
+
+  if(!/^[A-Z0-9-]{1,32}$/.test(id)){
+
+    alert('Semak nombor pendaftaran.');
+
+    return;
+
+  }
 
   run(
 
-    ()=>writeDoc(
+    ()=>writeRecord(
       'vehicles',
       id,
       r,
@@ -903,10 +1799,10 @@ vf.onsubmit = e => {
 
     ()=>{
 
-      resetVehicleForm();
+      resetVehicle();
 
       alert(
-        '✅ Maklumat kenderaan anda telah berjaya disimpan di dalam sistem.'
+        '✅ Maklumat kenderaan berjaya disimpan.'
       );
 
     }
@@ -914,728 +1810,763 @@ vf.onsubmit = e => {
   );
 
 };
-f.onsubmit=e=>{
- e.preventDefault();
- if(!ready||busy)return;
- if(!editing&&!returning){
-  const start=Object.fromEntries(new FormData(f));
-  if(![start.plate,start.kind,start.driver,start.trip,start.date,start.start,start.before].every(x=>x?.trim()))return alert('Lengkapkan maklumat keluar.');
-  const id='aktif-'+plateKey(start.plate);
-  if(active.some(r=>r.id===id))return alert('Kenderaan ini sedang keluar.');
-   run(
 
-    ()=>writeDoc(
+function renderVehicles(){
 
-      'trips',
+  const root=el('vehicleList');
 
-      id,
+  root.replaceChildren();
 
-      {
+  text(
+    'vehicleCount',
+    'Jumlah Kenderaan: '+vehicles.length
+  );
 
-        ...start,
+  for(const a of vehicles){
 
-        status:'aktif',
+    const box=createRecord(
 
-        after:'',
+      root,
 
-        end:'',
+      '<div class="record-title">'+
+      esc(a.plate)+
+      '</div>'+
 
-        fuel:'0',
+      '<p>Jenis: '+esc(a.kind)+'</p>'+
 
-        km:0,
+      '<p>Bahan api: '+esc(a.fuel)+'</p>'+
 
-        sig:''
+      '<p>Meter permulaan: '+
+      esc(a.meter)+' km</p>'
 
-      },
+    );
 
-      null
+    if(a.owner===uid){
 
-    ),
+      createButton(
+
+        box,
+
+        'Edit',
+
+        ()=>{
+
+          editingVehicle=a;
+
+          car.plate.value=a.plate;
+
+          car.kind.value=a.kind;
+
+          car.fuel.value=a.fuel;
+
+          car.meter.value=a.meter;
+
+          car.plate.readOnly=true;
+
+          text(
+            'vehicleTitle',
+            'Edit Kenderaan'
+          );
+
+          vehicleForm.scrollIntoView();
+
+        },
+
+        'blue'
+
+      );
+
+      createButton(
+
+        box,
+
+        'Padam',
+
+        ()=>removeRecord('vehicles',a),
+
+        'red'
+
+      );
+
+    }
+
+  }
+
+  const previous=v.plate.value;
+
+  v.plate.replaceChildren(
+
+    new Option('Pilih kenderaan','')
+
+  );
+
+  for(const a of vehicles){
+
+    const option=new Option(
+      a.plate,
+      a.plate
+    );
+
+    const inUse=active.some(
+      r=>plateKey(r.plate)===a.id
+    );
+
+    if(!editing&&!returning&&inUse){
+
+      option.disabled=true;
+
+      option.text+=' (sedang keluar)';
+
+    }
+
+    v.plate.add(option);
+
+  }
+
+  const selected=returning?.plate||
+    editing?.plate||previous;
+
+  if(selected){
+
+    if(
+      (editing||returning) &&
+      !vehicles.some(a=>a.plate===selected)
+    ){
+
+      v.plate.add(
+        new Option(selected,selected)
+      );
+
+    }
+
+    v.plate.value=selected;
+
+  }
+
+}
+
+// ========================================
+// METER AUTOMATIK
+// ========================================
+
+function autoVehicle(){
+
+  if(editing||returning)return;
+
+  const vehicle=vehicles.find(
+    a=>a.plate===v.plate.value
+  );
+
+  v.kind.value=vehicle?.kind||'';
+
+  v.fuelType.value=vehicle?.fuel||'';
+
+  const time=v.date.value+' '+
+    (v.start.value||'24:00');
+
+  const previous=vehicle&&data.find(
+
+    r=>plateKey(r.plate)===vehicle.id &&
+
+       r.date+' '+r.start<time
+
+  );
+
+  v.before.value=previous?.after??
+    vehicle?.meter??'';
+
+  text(
+
+    'meterInfo',
+
+    vehicle
+
+      ? previous
+        ? 'Bacaan terakhir'
+        : 'Meter permulaan'
+
+      : ''
+
+  );
+
+  calculateDistance();
+
+}
+
+v.plate.onchange=autoVehicle;
+
+v.date.onchange=autoVehicle;
+
+v.start.onchange=autoVehicle;
+
+function calculateDistance(){
+
+  const a=v.before.value;
+
+  const b=v.after.value;
+
+  v.after.setCustomValidity(
+
+    b&&Number(b)<Number(a)
+
+      ? 'Meter selepas lebih rendah.'
+
+      : ''
+
+  );
+
+  text(
+
+    'distance',
+
+    a&&b&&Number(b)>=Number(a)
+
+      ? (Number(b)-Number(a))
+        .toFixed(1)+' km'
+
+      : '—'
+
+  );
+
+}
+
+form.oninput=calculateDistance;
+
+// ========================================
+// TANDATANGAN DIGITAL
+// ========================================
+
+let signed=false;
+
+let drawing=false;
+
+let imageVersion=0;
+
+function wipeSignature(){
+
+  imageVersion++;
+
+  drawing=false;
+
+  signed=false;
+
+  ctx.clearRect(
+    0,0,canvas.width,canvas.height
+  );
+
+}
+
+function signaturePoint(e){
+
+  const rect=canvas.getBoundingClientRect();
+
+  return [
+
+    (e.clientX-rect.left)*
+    canvas.width/rect.width,
+
+    (e.clientY-rect.top)*
+    canvas.height/rect.height
+
+  ];
+
+}
+
+canvas.onpointerdown=e=>{
+
+  imageVersion++;
+
+  drawing=true;
+
+  canvas.setPointerCapture(e.pointerId);
+
+  ctx.beginPath();
+
+  ctx.lineWidth=4;
+
+  ctx.lineCap='round';
+
+  ctx.strokeStyle='#17364a';
+
+  ctx.moveTo(...signaturePoint(e));
+
+};
+
+canvas.onpointermove=e=>{
+
+  if(!drawing)return;
+
+  ctx.lineTo(...signaturePoint(e));
+
+  ctx.stroke();
+
+  signed=true;
+
+};
+
+canvas.onpointerup=
+canvas.onpointercancel=()=>{
+
+  drawing=false;
+
+};
+
+// ========================================
+// RESET DAN MOD BORANG
+// ========================================
+
+function resetLog(record=null,isReturn=false){
+
+  returning=isReturn?record:null;
+
+  editing=isReturn?null:record;
+
+  verifiedUntil=returning
+    ? Date.now()+600000
+    : 0;
+
+  form.reset();
+
+  wipeSignature();
+
+  renderVehicles();
+
+  v.date.value=today();
+
+  v.trip.value='';
+
+  text('meterInfo','');
+
+  for(const k of departure){
+
+    v.namedItem(k).disabled=!!returning;
+
+  }
+
+  for(const k of ['after','end','fuel']){
+
+    v.namedItem(k).disabled=!record;
+
+  }
+
+  v.after.readOnly=!!editing;
+
+  el('signatureBox').hidden=!record;
+
+  el('editGPS').hidden=!editing;
+
+  if(record){
+
+    for(const k of [
+      ...departure,'after','end','fuel'
+    ]){
+
+      v.namedItem(k).value=record[k]??'';
+
+    }
+
+  }
+
+  if(returning){
+
+    v.end.value=malaysiaTime().slice(11,16);
+
+    v.after.value='';
+
+  }
+
+  if(editing&&validSignature(record.sig)){
+
+    const img=new Image();
+
+    const version=imageVersion;
+
+    img.onload=()=>{
+
+      if(version!==imageVersion)return;
+
+      ctx.drawImage(
+        img,0,0,canvas.width,canvas.height
+      );
+
+      signed=true;
+
+    };
+
+    img.src=record.sig;
+
+  }
+
+  text(
+
+    'formTitle',
+
+    returning
+
+      ? 'Tamatkan perjalanan'
+
+      : editing
+
+      ? 'Edit rekod perjalanan'
+
+      : 'Rekod perjalanan baharu'
+
+  );
+
+  text(
+
+    'formNotice',
+
+    returning
+
+      ? 'Lokasi disahkan. Lengkapkan meter selepas dan tandatangan.'
+
+      : editing
+
+      ? 'Sahkan GPS untuk mengubah meter selepas.'
+
+      : 'Mulakan perjalanan menggunakan telefon yang akan menerima notifikasi.'
+
+  );
+
+  text(
+
+    'saveLog',
+
+    returning
+
+      ? 'Tamatkan & Simpan'
+
+      : editing
+
+      ? 'Simpan Perubahan'
+
+      : 'Mulakan Perjalanan'
+
+  );
+
+  calculateDistance();
+
+}
+
+// ========================================
+// PENGIRAAN JARAK GPS
+// ========================================
+
+const gpsOptions={
+
+  enableHighAccuracy:true,
+
+  maximumAge:0,
+
+  timeout:20000
+
+};
+
+function distanceM(lat,lon){
+
+  const rad=Math.PI/180;
+
+  const h=
+
+    Math.sin((lat-office.lat)*rad/2)**2+
+
+    Math.cos(lat*rad)*
+
+    Math.cos(office.lat*rad)*
+
+    Math.sin((lon-office.lon)*rad/2)**2;
+
+  return 12742000*Math.asin(
+
+    Math.sqrt(Math.min(1,h))
+
+  );
+
+}
+
+function readPosition(position){
+
+  const {
+
+    latitude,
+
+    longitude,
+
+    accuracy
+
+  }=position.coords;
+
+  if(
+
+    ![
+
+      latitude,
+
+      longitude,
+
+      accuracy,
+
+      position.timestamp
+
+    ].every(Number.isFinite)||
+
+    accuracy<0||
+
+    Math.abs(
+      Date.now()-position.timestamp
+    )>30000
+
+  ){
+
+    throw new Error(
+      'Bacaan GPS sudah luput.'
+    );
+
+  }
+
+  return {
+
+    distance:distanceM(latitude,longitude),
+
+    accuracy:accuracy,
+
+    time:position.timestamp
+
+  };
+
+}
+
+// ========================================
+// PENGESAHAN GPS KETAT
+// UNTUK SIMPAN METER SELEPAS
+// ========================================
+
+async function checkGPS(){
+
+  if(!navigator.geolocation){
+
+    throw new Error(
+      'GPS tidak disokong.'
+    );
+
+  }
+
+  const position=await new Promise(
+
+    (resolve,reject)=>{
+
+      navigator.geolocation.getCurrentPosition(
+
+        resolve,
+
+        error=>reject(
+
+          new Error(
+
+            error.code===1
+
+              ? 'Benarkan akses lokasi tepat.'
+
+              : 'Hidupkan GPS dan cuba semula.'
+
+          )
+
+        ),
+
+        gpsOptions
+
+      );
+
+    }
+
+  );
+
+  const fix=readPosition(position);
+
+  if(fix.distance>office.radius){
+
+    throw new Error(
+
+      'Jarak dari pejabat '+
+      Math.round(fix.distance)+
+      ' meter. Sila kembali dalam lingkungan 100 meter.'
+
+    );
+
+  }
+
+  if(
+    fix.distance+fix.accuracy>
+    office.radius
+  ){
+
+    throw new Error(
+
+      'GPS kurang tepat (±'+
+      Math.ceil(fix.accuracy)+
+      ' m). Cuba lebih dekat dengan pejabat.'
+
+    );
+
+  }
+
+}
+
+// ========================================
+// SAHKAN KETIBAAN
+// ========================================
+
+function confirmArrival(trip){
+
+  run(
+
+    checkGPS,
 
     ()=>{
 
-      
-// AKTIFKAN GPS ANDROID ATAU CHROME
+      if(!active.some(
 
-if(isSjamAndroid()){
+        a=>a.id===trip.id&&
+           a.rev===trip.rev
 
-  startSjamGPS(id,start.plate);
+      )){
 
-}else{
+        alert('Perjalanan sudah berubah.');
 
-  chromeAutoTripId = id;
+        return;
 
-}
+      }
 
-// KEKALKAN FUNGSI ASAL
+      resetLog(trip,true);
 
-resetLog();
+      go(1);
 
-go(0);
-
-// AUTOMATIK GPS CHROME
-
-if(!isSjamAndroid()){
-
-  restoreChromeMonitoring();
-
-}
+      v.after.focus();
 
     }
 
   );
-  return;
- }
- if(!signed)return alert('Sila tandatangan dahulu.');
- const r=Object.fromEntries(new FormData(f));
- if(returning){
-  if(Date.now()>=verifiedUntil)return expireGPS();
-  for(const key of departure)r[key]=returning[key]??'';
- }
- if(![r.kind,r.driver,r.trip,r.plate].every(s=>s?.trim()))return alert('Lengkapkan maklumat perjalanan.');
- r.km=+(r.after-r.before).toFixed(1);r.sig=c.toDataURL('image/png');
- if(r.sig.length>900000)return alert('Tandatangan terlalu besar. Sila tandatangan semula.');
- if(returning){
-  const current=returning;
-  return run(async()=>{
-   try{await checkGPS()}catch(err){expireGPS();throw err}
-   if(returning!==current)throw new Error('Sahkan semula lokasi.');
-     // SIMPAN REKOD PERJALANAN DALAM FIREBASE
 
-   await finish(current,r);
+}
 
-   // HENTIKAN PEMANTAUAN GPS ANDROID
+el('editGPS').onclick=()=>{
 
-   stopSjamGPS(current.id);
-  },()=>{resetLog();el('query').value=el('period').value='';go(2)});
- }
- const changed=Number(r.after)!==Number(editing.after);
- if(changed&&(v.after.readOnly||Date.now()>=verifiedUntil))return alert('Sahkan lokasi semula dahulu.');
- const id=editing.id;
- run(async()=>{if(changed){try{await checkGPS()}catch(e){expireGPS();throw e}}await writeDoc('trips',id,r,editing)},()=>{resetLog();el('query').value=el('period').value='';go(2)});
+  run(
+
+    checkGPS,
+
+    ()=>{
+
+      verifiedUntil=Date.now()+600000;
+
+      v.after.readOnly=false;
+
+      el('editGPS').hidden=true;
+
+      v.after.focus();
+
+    }
+
+  );
+
 };
-async function importOld(){
- let added=0,skipped=0;
- try{
-  const oldCars=JSON.parse(localStorage.getItem('sjam-vehicles-v1')||'[]');
-  const oldTrips=JSON.parse(localStorage.getItem('sjam-log-v1')||'[]');
-  if(!Array.isArray(oldCars)||!Array.isArray(oldTrips))throw new Error('Format data lama tidak sah.');
-  if(!oldCars.length&&!oldTrips.length)return alert('Tiada data lama dalam pelayar dan alamat laman ini.');
-  if(!confirm('Kongsi '+oldCars.length+' kenderaan dan '+oldTrips.length+' perjalanan termasuk tandatangan dengan semua pemegang pautan? Semak bahawa semuanya rekod SJAM. ID sedia ada dilangkau.'))return;
-  await run(async()=>{
-   for(const [group,items] of [['vehicles',oldCars],['trips',oldTrips]]){
-    for(const r of items){
-     const id=group==='vehicles'?plateKey(r.plate||''):'lama-'+r.id;
-     if(group==='vehicles'?!/^[A-Z0-9-]{1,32}$/.test(id):(!/^lama-[0-9]+$/.test(id)||!r.date||!r.plate))throw new Error('Semak rekod lama. '+added+' sudah diimport.');
-     if(await writeDoc(group,id,r,null,true))added++;else skipped++;
-    }
-   }
-  },()=>alert(added+' diimport, '+skipped+' ID sedia ada dilangkau. Salinan asal dikekalkan.'));
- }catch(e){alert(e.message)}
-}
+
 // ========================================
-// SJAM - KOMUNIKASI GPS ANDROID
+// PEMANTAUAN GPS PEMILIK SAHAJA
 // ========================================
 
-let sjamPendingTripId = null;
+let monitoringTrip=null;
 
-let sjamTripsLoaded = false;
+let watchId=null;
 
-let sjamGpsRequest = null;
+let watchToken=0;
 
+let autoTripId=null;
 
-// SEMAK SAMA ADA DALAM APLIKASI ANDROID
+let sending=false;
 
-function isSjamAndroid(){
+let androidGPSUid='';
 
-  return (
-    typeof window.SJAMAndroid !== 'undefined' &&
-    typeof window.SJAMAndroid.postMessage === 'function'
-  );
+const gpsStorageKey='sjam-gps-v5';
+
+function ownTrip(trip){
+
+  return !!trip&&
+
+    ready&&
+
+    trip.owner===uid&&
+
+    active.some(
+
+      a=>a.id===trip.id&&
+
+         a.rev===trip.rev&&
+
+         a.owner===uid&&
+
+         a.status==='aktif'
+
+    );
 
 }
 
-
-// HANTAR ARAHAN KEPADA ANDROID
-
-function sendSjamAndroid(action,tripId='',plate=''){
-
-  if(!isSjamAndroid()){
-    return false;
-  }
+function saveMonitoring(){
 
   try{
 
-    window.SJAMAndroid.postMessage(
+    if(!monitoringTrip){
+
+      localStorage.removeItem(
+        gpsStorageKey
+      );
+
+      return;
+
+    }
+
+    localStorage.setItem(
+
+      gpsStorageKey,
 
       JSON.stringify({
 
-        action:action,
-        tripId:tripId,
-        plate:plate
+        id:monitoringTrip.id,
+
+        rev:monitoringTrip.rev,
+
+        owner:monitoringTrip.owner,
+
+        exited:!!monitoringTrip.exited,
+
+        notified:!!monitoringTrip.notified
 
       })
 
     );
 
-    return true;
-
   }catch(error){
 
-    console.error('Ralat komunikasi Android:',error);
-
-    return false;
+    console.warn(error);
 
   }
 
 }
 
-
-// MULAKAN PEMANTAUAN GPS
-
-function startSjamGPS(tripId,plate){
-
-  if(!isSjamAndroid())return;
-
-  sjamGpsRequest = {
-    action:'START_GPS',
-    tripId:tripId,
-    plate:plate
-  };
-
-  const sent = sendSjamAndroid(
-
-    'START_GPS',
-    tripId,
-    plate
-
-  );
-
-  if(!sent){
-
-    sjamGpsRequest = null;
-
-    alert(
-      'Rekod perjalanan telah disimpan. '+
-      'Pemantauan GPS Android gagal dimulakan.'
-    );
-
-  }
-
-}
-
-
-// HENTIKAN PEMANTAUAN GPS
-
-function stopSjamGPS(tripId){
-
-  if(!isSjamAndroid())return;
-
-  const sent = sendSjamAndroid(
-
-    'STOP_GPS',
-    tripId
-
-  );
-
-  if(!sent){
-
-    alert(
-      'Rekod telah disimpan tetapi arahan '+
-      'menghentikan GPS gagal dihantar.'
-    );
-
-  }
-
-}
-
-
-// SEMAK NOTIFIKASI KETIBAAN
-
-function checkSjamNotification(){
-
-  if(!isSjamAndroid())return;
-
-  sendSjamAndroid('CHECK_NOTIFICATION');
-
-}
-
-
-// PAPARKAN PERJALANAN DARIPADA NOTIFIKASI
-
-function openSjamArrival(){
-
-  if(!sjamPendingTripId)return;
-
-  if(!ready || busy || !sjamTripsLoaded)return;
-
-  const trip = active.find(
-
-  r => r.id === sjamPendingTripId &&
-       r.status === 'aktif'
-
-);
-  if(!trip){
-
-    sjamPendingTripId = null;
-
-    return;
-
-  }
-
-  if(returning || editing){
-
-    return;
-
-  }
-
-  sjamPendingTripId = null;
-
-  go(0);
-
-  const box = document.getElementById('ongoing');
-
-  if(box){
-
-    box.scrollIntoView({
-
-      behavior:'smooth',
-      block:'center'
-
-    });
-
-  }
-
-  el('gpsInfo').textContent =
-
-    '🚑 '+trip.plate+
-    ' telah memasuki kawasan pejabat. '+
-    'Sila tekan Sahkan Tiba di Pejabat '+
-    'selepas meletakkan kenderaan.';
-
-}
-
-
-// TERIMA JAWAPAN DARIPADA ANDROID
-
-if(isSjamAndroid()){
-
-  window.SJAMAndroid.onmessage = function(event){
-
-    try{
-
-      const response = JSON.parse(event.data);
-
-      switch(response.action){
-
-        case 'START_GPS':
-
-          sjamGpsRequest = null;
-
-          if(response.success){
-
-            console.log(
-              'Pemantauan GPS Android aktif.'
-            );
-
-          }else{
-
-            alert(
-
-              'Rekod perjalanan telah disimpan.\n\n'+
-              'Pemantauan GPS belum aktif.\n\n'+
-              response.message
-
-            );
-
-          }
-
-          break;
-
-
-        case 'STOP_GPS':
-
-          if(response.success){
-
-            console.log(
-              'Pemantauan GPS telah dihentikan.'
-            );
-
-          }else{
-
-            console.warn(response.message);
-
-            alert(
-              'Rekod telah disimpan.\n\n'+
-              'Status GPS: '+response.message
-            );
-
-          }
-
-          break;
-
-
-        case 'CHECK_NOTIFICATION':
-
-          if(response.success && response.tripId){
-
-            sjamPendingTripId = response.tripId;
-
-            openSjamArrival();
-
-          }
-
-          break;
-
-
-        case 'CHECK_GPS':
-
-          console.log(response.message);
-
-          break;
-
-      }
-
-    }catch(error){
-
-      console.error(
-        'Ralat menerima jawapan Android:',
-        error
-      );
-
-    }
-
-  };
-
-
-  // APABILA STAF TEKAN NOTIFIKASI
-
-  window.addEventListener(
-
-    'sjamArrival',
-
-    function(){
-
-      checkSjamNotification();
-
-    }
-
-  );
-
-
-  // APABILA APLIKASI MULA DIBUKA
-
-  window.addEventListener(
-
-    'load',
-
-    function(){
-
-      checkSjamNotification();
-
-    }
-
-  );
-
-}
-
-
-// ========================================
-// FUNGSI ASAL SISTEM SJAM
-// ========================================
-
-// ========================================
-// SJAM - NOTIFIKASI GOOGLE CHROME
-// ========================================
-
-// ========================================
-// SJAM - NOTIFIKASI CHROME V2
-// ========================================
-
-let chromeWatchId = null, chromeTrip = null, chromeLastFix = null;
-let chromeHasExited = false, chromeNotified = false, chromeSending = false;
-let chromeWatchVersion = 0, chromeWorker = null, chromeWorkerTask = null;
-let chromeAutoTripId = null, chromePendingArrival = null, chromeTesting = false;
-
-const chromeStorageKey = 'sjam-chrome-gps-v2';
-
-const chromeGPSOptions = {
-  enableHighAccuracy:true,
-  maximumAge:0,
-  timeout:20000
-};
-const chromeIcon = new URL(
-  './ic_sjam.png',
-  document.baseURI
-).href;
-
-// ========================================
-// STATUS GPS
-// ========================================
-
-function chromeGPSStatus(text){
-  el('sjamChromeStatus').textContent = text;
-}
-
-
-// ========================================
-// STATUS KEBENARAN NOTIFIKASI
-// ========================================
-
-function updateChromePermission(){
-
-  const box = el('sjamChromePermission');
-
-  if(!box)return;
-
-  if(!window.isSecureContext || !('Notification' in window)){
-
-    box.textContent =
-      '🔴 Notifikasi tidak disokong dalam pelayar ini.';
-
-    return;
-  }
-
-  const p = Notification.permission;
-
-  box.textContent = p === 'granted'
-    ? '🟢 Kebenaran notifikasi: dibenarkan (granted)'
-    : p === 'denied'
-    ? '🔴 Kebenaran notifikasi: disekat (denied). Semak tetapan Chrome.'
-    : '🟠 Kebenaran notifikasi: belum diberi (default). Tekan Uji Notifikasi Chrome.';
-
-}
-
-// ========================================
-// SJAM - SERVICE WORKER V3
-// ========================================
-
-async function prepareChromeWorker(){
-
-  if(!window.isSecureContext){
-    throw new Error('Website mesti menggunakan HTTPS.');
-  }
-
-  if(!('serviceWorker' in navigator)){
-    throw new Error('Service Worker tidak disokong.');
-  }
-
-  if(chromeWorker?.active?.state === 'activated'){
-    return chromeWorker;
-  }
-
-  if(chromeWorkerTask){
-    return chromeWorkerTask;
-  }
-
-  chromeWorkerTask = (async()=>{
-
-    const workerURL = new URL(
-      './sw.js',
-      document.baseURI
-    );
-
-    const reg = await navigator.serviceWorker.register(
-      workerURL.href,
-      {
-        scope:'./',
-        updateViaCache:'none'
-      }
-    );
-
-    const limit = Date.now() + 20000;
-
-    while(reg.active?.state !== 'activated'){
-
-      if(Date.now() >= limit){
-
-        throw new Error(
-          'Service Worker gagal aktif. Semak lokasi sw.js.'
-        );
-
-      }
-
-      await new Promise(
-        resolve=>setTimeout(resolve,250)
-      );
-
-    }
-
-    chromeWorker = reg;
-
-    console.log(
-      '✅ SJAM Service Worker aktif',
-      reg.scope
-    );
-
-    return reg;
-
-  })();
-
-  try{
-
-    return await chromeWorkerTask;
-
-  }finally{
-
-    chromeWorkerTask = null;
-
-  }
-
-}
-
-
-// ========================================
-// SJAM - UJI NOTIFIKASI CHROME V3
-// ========================================
-
-async function testChromeNotification(){
-
-  if(isSjamAndroid() || chromeTesting)return;
-
-  chromeTesting = true;
-
-  const box = el('sjamChromeTestResult');
-
-  box.style.color = '#345b72';
-
-  box.textContent =
-    '⏳ Sedang menyediakan notifikasi SJAM...';
-
-  try{
-
-    if(!window.isSecureContext){
-
-      throw new Error(
-        'Sila gunakan website HTTPS.'
-      );
-
-    }
-
-    if(!('Notification' in window)){
-
-      throw new Error(
-        'Telefon atau pelayar tidak menyokong notifikasi.'
-      );
-
-    }
-
-    if(!('serviceWorker' in navigator)){
-
-      throw new Error(
-        'Service Worker tidak disokong.'
-      );
-
-    }
-
-    let permission = Notification.permission;
-
-    if(permission === 'denied'){
-
-      throw new Error(
-        'Notifikasi disekat. Buka tetapan laman '+
-        'dalam Chrome dan pilih Notifications → Allow.'
-      );
-
-    }
-
-    if(permission === 'default'){
-
-      permission =
-        await Notification.requestPermission();
-
-    }
-
-    if(
-      permission !== 'granted' ||
-      Notification.permission !== 'granted'
-    ){
-
-      throw new Error(
-        'Notifikasi belum dibenarkan. '+
-        'Semak Settings telefon → Apps → Chrome → '+
-        'Notifications → Allow. Kemudian semak '+
-        'kebenaran website SJAM dalam Chrome. '+
-        'Hasil: '+permission+
-        ', status: '+Notification.permission
-      );
-
-    }
-
-    const reg = await prepareChromeWorker();
-
-    await reg.showNotification(
-
-      'SJAM E-BUKU LOG',
-
-      {
-
-        body:
-          'Ujian notifikasi Chrome SJAM berjaya. '+
-          'Sistem notifikasi ketibaan sedia digunakan.',
-
-        icon:chromeIcon,
-
-        tag:'sjam-test-'+Date.now(),
-
-        timestamp:Date.now(),
-
-        silent:false,
-
-        vibrate:[500,200,500,200,500],
-
-        data:{
-          type:'TEST',
-          url:'./'
-        }
-
-      }
-
-    );
-
-    box.style.color = '#198754';
-
-    box.textContent =
-      '✅ Notifikasi dihantar ke Chrome. '+
-      'Semak panel notifikasi telefon anda.';
-
-    requestFreshChromeFix();
-
-  }catch(error){
-
-    box.style.color = '#c62828';
-
-    box.textContent =
-      '❌ '+error.message;
-
-    console.error(
-      'SJAM Notification Error:',
-      error
-    );
-
-  }finally{
-
-    chromeTesting = false;
-
-    updateChromePermission();
-
-  }
-
-}
-
-// ========================================
-// SIMPAN STATUS PEMANTAUAN
-// ========================================
-
-function readChromeMonitoring(){
+function readMonitoring(){
 
   try{
 
     return JSON.parse(
-      localStorage.getItem(chromeStorageKey)||'null'
+
+      localStorage.getItem(
+        gpsStorageKey
+      )||'null'
+
     );
 
-  }catch(error){
+  }catch{
 
     return null;
 
@@ -1643,629 +2574,496 @@ function readChromeMonitoring(){
 
 }
 
-function saveChromeMonitoring(){
+function stopMonitoring(clear=true){
 
-  if(!chromeTrip)return;
+  watchToken++;
 
-  try{
+  if(watchId!==null){
 
-    localStorage.setItem(
-      chromeStorageKey,
-      JSON.stringify({
-        id:chromeTrip.id,
-        rev:chromeTrip.rev,
-        owner:chromeTrip.owner,
-        exited:chromeHasExited,
-        notified:chromeNotified
-      })
+    navigator.geolocation.clearWatch(
+      watchId
     );
 
-  }catch(error){
+  }
 
-    console.warn(error);
+  watchId=null;
+
+  monitoringTrip=null;
+
+  sending=false;
+
+  el('stopGPSButton').hidden=true;
+
+  if(clear){
+
+    saveMonitoring();
+
+    text(
+      'gpsStatus',
+      'Pemantauan GPS tidak aktif.'
+    );
+
+    text(
+      'gpsDistance',
+      'Jarak dari pejabat —'
+    );
 
   }
 
 }
 
+el('stopGPSButton').onclick=()=>{
+
+  if(nativeAndroid){
+
+    sendAndroid('STOP_LOCAL');
+
+  }
+
+  stopMonitoring();
+
+};
 
 // ========================================
-// SEMAK PERJALANAN AKTIF
+// MULAKAN GPS AUTOMATIK
 // ========================================
 
-function chromeTripIsActive(trip){
+async function startMonitoring(trip){
 
-  return !!trip && active.some(r=>
+  if(!ownTrip(trip))return;
 
-    r.id === trip.id &&
-    r.rev === trip.rev &&
-    r.status === 'aktif'
+  const saved=readMonitoring();
+
+  const same=
+
+    saved&&
+
+    saved.id===trip.id&&
+
+    saved.rev===trip.rev&&
+
+    saved.owner===uid;
+
+  if(same&&saved.notified&&!nativeAndroid){
+
+    text(
+
+      'gpsStatus',
+
+      '✅ Notifikasi ketibaan sudah dihantar.'
+
+    );
+
+    return;
+
+  }
+
+  stopMonitoring(false);
+
+  const token=watchToken;
+
+  monitoringTrip={
+
+    ...trip,
+
+    exited:!!(same&&saved.exited),
+
+    notified:false
+
+  };
+
+  saveMonitoring();
+
+  el('stopGPSButton').hidden=false;
+
+  text(
+
+    'gpsStatus',
+
+    '🟢 GPS aktif untuk '+trip.plate+
+    '. Mendapatkan lokasi...'
 
   );
 
-}
+  if(nativeAndroid){
 
-function chromeSessionValid(trip,token){
+    try{
 
-  return token === chromeWatchVersion &&
-    ready &&
-    !document.hidden &&
-    chromeTrip?.id === trip.id &&
-    chromeTrip?.rev === trip.rev &&
-    chromeTripIsActive(trip) &&
-    !chromeNotified;
+      if(!androidGPSUid){
 
-}
+        sendAndroid('IDENTIFY');
 
-
-// ========================================
-// SEMAK KETEPATAN GPS
-// ========================================
-
-function chromeFix(position){
-
-  const {
-    latitude,
-    longitude,
-    accuracy
-  } = position.coords;
-
-  const time = position.timestamp;
-
-  if(
-    ![latitude,longitude,accuracy,time].every(Number.isFinite) ||
-    accuracy < 0 ||
-    Math.abs(Date.now()-time) > 30000
-  )return null;
-
-  const distance = distanceM(latitude,longitude);
-
-  return Number.isFinite(distance)
-    ? {distance,accuracy,time}
-    : null;
-
-}
-
-// ========================================
-// SJAM - NOTIFIKASI RADIUS 100 METER
-// ========================================
-
-function chromeInside(fix){
-
-  return !!fix &&
-
-    Number.isFinite(fix.distance) &&
-
-    Number.isFinite(fix.accuracy) &&
-
-    Math.abs(Date.now()-fix.time) <= 30000 &&
-
-    fix.accuracy <= 30 &&
-
-    fix.distance <= office.radius;
-
-}
-function setChromeFix(fix){
-
-  if(chromeLastFix && fix.time < chromeLastFix.time)return;
-
-  chromeLastFix = fix;
-
-  el('sjamChromeDistance').textContent =
-
-    '📍 Jarak dari pejabat: '+
-    Math.round(fix.distance).toLocaleString('en-MY')+
-    ' meter (±'+Math.ceil(fix.accuracy)+' m)';
-
-}
-
-
-// ========================================
-// PENGESANAN KELUAR DAN MASUK
-// ========================================
-
-function handleChromePosition(position,trip,token){
-
-  if(!chromeSessionValid(trip,token))return;
-
-  const fix = chromeFix(position);
-
-  if(!fix || (chromeLastFix && fix.time < chromeLastFix.time))return;
-
-  setChromeFix(fix);
-
-  // Sahkan keluar melebihi radius 100 meter.
-
-  if(fix.distance-fix.accuracy > office.radius){
-
-    if(!chromeHasExited){
-
-      chromeHasExited = true;
-
-      saveChromeMonitoring();
-
-    }
-
-    chromeGPSStatus(
-      '🟢 '+trip.plate+' berada di luar kawasan pejabat.'
-    );
-
-    return;
-
-  }
-
-  // Elakkan notifikasi semasa mula bertolak.
-
-  if(!chromeHasExited){
-
-    chromeGPSStatus(
-      '🟢 GPS aktif — Menunggu kenderaan keluar dari kawasan pejabat.'
-    );
-
-    return;
-
-  }
-
-  // Hantar apabila kembali dalam kawasan.
-
-  if(chromeInside(fix)){
-
-    sendChromeArrival(trip,token);
-
-  }else{
-
-    chromeGPSStatus(
-      '🟠 Menghampiri pejabat — Menunggu bacaan GPS yang lebih tepat.'
-    );
-
-  }
-
-}
-
-function requestFreshChromeFix(){
-
-  if(!chromeTrip ||
-     chromeWatchId === null ||
-     chromeNotified ||
-     !ready ||
-     document.hidden)return;
-
-  const trip = chromeTrip;
-  const token = chromeWatchVersion;
-
-  navigator.geolocation.getCurrentPosition(
-
-    p=>handleChromePosition(p,trip,token),
-
-    ()=>{},
-
-    chromeGPSOptions
-
-  );
-
-}
-
-
-// ========================================
-// NOTIFIKASI KETIBAAN SEBENAR
-// ========================================
-
-async function sendChromeArrival(trip,token){
-
-  if(chromeSending ||
-     !chromeHasExited ||
-     !chromeSessionValid(trip,token) ||
-     !chromeInside(chromeLastFix))return;
-
-  if(!('Notification' in window) ||
-     Notification.permission !== 'granted'){
-
-    updateChromePermission();
-
-    chromeGPSStatus(
-      '🟠 Ketibaan dikesan — Notifikasi Chrome belum dibenarkan.'
-    );
-
-    return;
-
-  }
-
-  chromeSending = true;
-
-  try{
-
-    const reg = await prepareChromeWorker();
-
-    if(!chromeSessionValid(trip,token) ||
-       !chromeInside(chromeLastFix))return;
-
-    // Pengesahan GPS baharu sebelum notifikasi.
-
-    const p = await new Promise((resolve,reject)=>{
-
-      navigator.geolocation.getCurrentPosition(
-        resolve,
-        reject,
-        chromeGPSOptions
-      );
-
-    });
-
-    if(!chromeSessionValid(trip,token))return;
-
-    const fix = chromeFix(p);
-
-    if(!fix){
-
-      throw Error(
-        'Bacaan GPS pengesahan tidak sah.'
-      );
-
-    }
-
-    setChromeFix(fix);
-
-    if(!chromeInside(fix) ||
-       !chromeInside(chromeLastFix)){
-
-      chromeGPSStatus(
-        '🟠 Ketibaan belum disahkan. Menunggu GPS yang tepat.'
-      );
-
-      return;
-
-    }
-
-    if(Notification.permission !== 'granted'){
-
-      throw Error(
-        'Kebenaran notifikasi berubah.'
-      );
-
-    }
-
-    await reg.showNotification(
-
-      '🚑 SJAM • '+trip.plate,
-
-      {
-
-        body:
-          'Anda telah memasuki kawasan 100 meter dari pejabat SJAM. Sila lengkapkan bacaan meter selepas meletakkan kenderaan.',
-
-        icon:chromeIcon,
-
-        tag:'sjam-arrival-'+trip.rev,
-
-        silent:false,
-
-        vibrate:[500,250,500,250,500],
-
-        data:{
-          url:'./',
-          tripId:trip.id,
-          rev:trip.rev
-        }
+        throw new Error(
+          'Tunggu pengesahan Android dan tekan Aktifkan GPS semula.'
+        );
 
       }
 
-    );
+      await docRef(
+        'gpsReaders',
+        androidGPSUid
+      ).set({
 
-    // Tandakan berjaya hanya selepas Chrome
-    // menerima notifikasi.
+        owner:uid
 
-    if(token !== chromeWatchVersion ||
-       !chromeTripIsActive(trip))return;
+      });
 
-    chromeNotified = true;
+      if(token!==watchToken||!ownTrip(trip)){
 
-    saveChromeMonitoring();
+        return;
 
-    chromeGPSStatus(
-      '✅ Notifikasi ketibaan '+trip.plate+' dihantar ke Chrome.'
-    );
+      }
 
-    el('gpsInfo').textContent =
+      sendAndroid(
 
-      '🚑 '+trip.plate+
-      ' — Sila tekan Sahkan Tiba di Pejabat selepas meletakkan kenderaan.';
+        'START_GPS',
 
-    if(chromeWatchId !== null){
+        {
 
-      navigator.geolocation.clearWatch(chromeWatchId);
+          tripId:trip.id,
 
-    }
+          plate:trip.plate,
 
-    chromeWatchId = null;
+          rev:trip.rev,
 
-  }catch(error){
+          owner:uid
 
-    if(token === chromeWatchVersion){
+        }
 
-      chromeGPSStatus(
-        '🟠 Notifikasi belum dihantar: '+error.message
       );
 
-      updateChromePermission();
+    }catch(error){
+
+      stopMonitoring(false);
+
+      text('gpsStatus',error.message);
 
     }
-
-    console.warn(error);
-
-  }finally{
-
-    if(token === chromeWatchVersion){
-
-      chromeSending = false;
-
-    }
-
-  }
-
-}
-
-
-// ========================================
-// HENTIKAN PEMANTAUAN GPS
-// ========================================
-
-function stopChromeMonitoring(){
-
-  chromeWatchVersion++;
-
-  if(chromeWatchId !== null){
-
-    navigator.geolocation.clearWatch(chromeWatchId);
-
-  }
-
-  chromeWatchId = null;
-  chromeTrip = null;
-  chromeLastFix = null;
-
-  chromeHasExited = false;
-  chromeNotified = false;
-  chromeSending = false;
-
-  try{
-
-    localStorage.removeItem(chromeStorageKey);
-
-  }catch(error){
-
-    console.warn(error);
-
-  }
-
-  chromeGPSStatus('Pemantauan GPS tidak aktif.');
-
-  el('sjamChromeDistance').textContent =
-    '📍 Jarak dari pejabat —';
-
-  el('sjamStopChrome').style.display = 'none';
-
-}
-
-
-// ========================================
-// MULAKAN PEMANTAUAN GPS
-// ========================================
-
-function startChromeMonitoring(trip,resume=false){
-
-  if(isSjamAndroid() ||
-     !ready ||
-     !chromeTripIsActive(trip))return;
-
-  if(!window.isSecureContext ||
-     !navigator.geolocation){
-
-    chromeGPSStatus(
-      '❌ GPS tidak disokong. Gunakan Chrome melalui HTTPS.'
-    );
 
     return;
 
   }
 
-  if(chromeTrip &&
-     chromeTrip.rev !== trip.rev &&
-     chromeTripIsActive(chromeTrip)){
+  if(!navigator.geolocation){
 
-    if(resume ||
-       !confirm('Tukar pemantauan kepada '+trip.plate+'?'))return;
+    stopMonitoring(false);
 
-  }
-
-  if(chromeTrip?.rev === trip.rev &&
-     chromeWatchId !== null)return;
-
-  const token = ++chromeWatchVersion;
-
-  if(chromeWatchId !== null){
-
-    navigator.geolocation.clearWatch(chromeWatchId);
-
-  }
-
-  chromeWatchId = null;
-  chromeLastFix = null;
-  chromeSending = false;
-
-  const saved = readChromeMonitoring();
-
-  const same = saved &&
-    saved.id === trip.id &&
-    saved.rev === trip.rev &&
-    saved.owner === trip.owner;
-
-  chromeTrip = trip;
-
-  chromeHasExited = !!(same && saved.exited);
-
-  chromeNotified = !!(same && saved.notified);
-
-  saveChromeMonitoring();
-
-  updateChromePermission();
-
-  el('sjamStopChrome').style.display = 'flex';
-
-  el('sjamChromeDistance').textContent =
-    '📍 Jarak dari pejabat —';
-
-  if(chromeNotified){
-
-    chromeGPSStatus(
-      '✅ Notifikasi ketibaan sudah dihantar.'
-    );
+    text('gpsStatus','GPS tidak disokong.');
 
     return;
 
   }
 
-  chromeGPSStatus(
-    '🟢 GPS aktif untuk '+trip.plate+'. Sedang mendapatkan lokasi…'
-  );
+  let latest=null;
+
+  const valid=()=>{
+
+    return token===watchToken&&
+
+      ownTrip(trip)&&
+
+      !document.hidden&&
+
+      !!monitoringTrip&&
+
+      !monitoringTrip.notified;
+
+  };
 
   try{
 
-    chromeWatchId = navigator.geolocation.watchPosition(
+    watchId=navigator.geolocation.watchPosition(
 
-      p=>handleChromePosition(p,trip,token),
+      async position=>{
 
-      error=>{
+        if(!valid())return;
 
-        if(token !== chromeWatchVersion)return;
+        try{
 
-        chromeLastFix = null;
+          latest=null;
 
-        if(error.code === 1){
+          const fix=readPosition(position);
 
-          chromeGPSStatus(
-            '❌ Benarkan akses lokasi tepat dalam Chrome.'
+          latest=fix;
+
+          text(
+
+            'gpsDistance',
+
+            '📍 Jarak dari pejabat: '+
+
+            Math.round(fix.distance)+
+
+            ' meter (±'+
+
+            Math.ceil(fix.accuracy)+
+
+            ' m)'
+
           );
 
-          if(chromeWatchId !== null){
+          if(fix.accuracy>30){
 
-            navigator.geolocation.clearWatch(chromeWatchId);
+            text(
+
+              'gpsStatus',
+
+              '🟠 Menunggu GPS yang lebih tepat.'
+
+            );
+
+            return;
 
           }
 
-          chromeWatchId = null;
+          // Sahkan kenderaan sudah keluar.
 
-        }else{
+          if(
 
-          chromeGPSStatus(
-            '🟠 Sedang menunggu isyarat GPS.'
-          );
+            fix.distance-fix.accuracy>
+
+            office.radius
+
+          ){
+
+            monitoringTrip.exited=true;
+
+            saveMonitoring();
+
+          }
+
+          if(!monitoringTrip.exited){
+
+            text(
+
+              'gpsStatus',
+
+              '🟢 Menunggu kenderaan keluar dari kawasan pejabat.'
+
+            );
+
+            return;
+
+          }
+
+          if(fix.distance>office.radius){
+
+            text(
+
+              'gpsStatus',
+
+              '🟢 '+trip.plate+
+              ' berada di luar kawasan pejabat.'
+
+            );
+
+            return;
+
+          }
+
+          if(permission()!=='granted'){
+
+            text(
+
+              'gpsStatus',
+
+              '🟠 Ketibaan dikesan. Benarkan notifikasi Chrome.'
+
+            );
+
+            return;
+
+          }
+
+          if(sending)return;
+
+          sending=true;
+
+          try{
+
+            const success=
+
+              await showSJAMNotification(
+
+                trip,
+
+                ()=>valid()&&
+
+                  latest&&
+
+                  latest.distance<=100&&
+
+                  latest.accuracy<=30&&
+
+                  Math.abs(
+                    Date.now()-latest.time
+                  )<=30000
+
+              );
+
+            if(success&&valid()){
+
+              monitoringTrip.notified=true;
+
+              saveMonitoring();
+
+              stopMonitoring(false);
+
+              text(
+
+                'gpsStatus',
+
+                '✅ '+trip.plate+
+                ' telah tiba. Sila lengkapkan bacaan meter.'
+
+              );
+
+            }
+
+          }finally{
+
+            if(token===watchToken){
+
+              sending=false;
+
+            }
+
+          }
+
+        }catch(error){
+
+          if(token===watchToken){
+
+            text(
+
+              'gpsStatus',
+
+              '❌ '+error.message
+
+            );
+
+          }
 
         }
 
       },
 
-      chromeGPSOptions
+      error=>{
+
+        if(token!==watchToken)return;
+
+        latest=null;
+
+        text(
+
+          'gpsStatus',
+
+          error.code===1
+
+            ? '❌ Benarkan lokasi tepat dalam Chrome.'
+
+            : '🟠 Menunggu isyarat GPS.'
+
+        );
+
+        if(error.code===1){
+
+          stopMonitoring(false);
+
+        }
+
+      },
+
+      gpsOptions
 
     );
 
   }catch(error){
 
-    chromeGPSStatus('❌ '+error.message);
+    stopMonitoring(false);
+
+    text('gpsStatus',error.message);
 
   }
 
 }
 
-
 // ========================================
-// GPS AUTOMATIK DAN PULIH SELEPAS REFRESH
+// PULIHKAN GPS SELEPAS REFRESH
 // ========================================
 
-function restoreChromeMonitoring(){
-
-  if(isSjamAndroid()){
-
-    el('sjamChromeBox').style.display = 'none';
-
-    return;
-
-  }
-
-  updateChromePermission();
+function restoreMonitoring(){
 
   if(!ready)return;
 
-  if(chromeTrip && !chromeTripIsActive(chromeTrip)){
+  if(
+    monitoringTrip&&
+    !ownTrip(monitoringTrip)
+  ){
 
-    stopChromeMonitoring();
+    if(nativeAndroid){
+
+      sendAndroid('STOP_GPS',{
+
+        tripId:monitoringTrip.id
+
+      });
+
+    }
+
+    stopMonitoring();
 
   }
 
-  // Auto GPS pada telefon yang mencipta rekod.
+  if(autoTripId){
 
-  if(chromeAutoTripId){
+    const trip=active.find(
 
-    const trip = active.find(r=>
+      a=>a.id===autoTripId&&
 
-      r.id === chromeAutoTripId &&
-      r.status === 'aktif' &&
-      r.owner === firebase.auth().currentUser?.uid
+         a.owner===uid&&
+
+         a.status==='aktif'
 
     );
 
     if(trip){
 
-      chromeAutoTripId = null;
+      autoTripId=null;
 
-      if(chromeTrip && chromeTrip.rev !== trip.rev){
-
-        chromeGPSStatus(
-          '⚠️ '+chromeTrip.plate+
-          ' masih dipantau. Pilih kenderaan baharu secara manual.'
-        );
-
-      }else{
-
-        startChromeMonitoring(trip,true);
-
-      }
+      startMonitoring(trip);
 
     }
 
-  }
+  }else if(
 
-  // Pulihkan pemantauan telefon ini.
+    !monitoringTrip&&
 
-  if(!chromeTrip){
+    !nativeAndroid&&
 
-    const saved = readChromeMonitoring();
+    !document.hidden
 
-    if(saved){
+  ){
 
-      const trip = active.find(r=>
+    const saved=readMonitoring();
 
-        r.id === saved.id &&
-        r.rev === saved.rev &&
-        r.owner === saved.owner &&
-        r.status === 'aktif'
+    if(saved&&!saved.notified){
+
+      const trip=active.find(
+
+        a=>a.id===saved.id&&
+
+           a.rev===saved.rev&&
+
+           a.owner===saved.owner&&
+
+           a.owner===uid
 
       );
 
       if(trip){
 
-        startChromeMonitoring(trip,true);
-
-      }else{
-
-        try{
-
-          localStorage.removeItem(chromeStorageKey);
-
-        }catch(error){
-
-          console.warn(error);
-
-        }
+        startMonitoring(trip);
 
       }
 
@@ -2273,76 +3071,181 @@ function restoreChromeMonitoring(){
 
   }
 
-  openPendingChromeArrival();
+  openPendingArrival();
 
 }
 
-
 // ========================================
-// BUKA REKOD APABILA NOTIFIKASI DITEKAN
+// APABILA NOTIFIKASI DITEKAN
 // ========================================
 
-function queueChromeArrival(d){
+const arrivalHash=new URLSearchParams(
+  location.hash.slice(1)
+);
 
-  if(!d?.tripId || !d.rev)return;
+let pendingArrival={
 
-  chromePendingArrival = {
-    tripId:d.tripId,
-    rev:d.rev
-  };
+  tripId:arrivalHash.get('tripId'),
 
-  openPendingChromeArrival();
+  rev:arrivalHash.get('rev')
 
-}
+};
 
-function openPendingChromeArrival(){
+function openPendingArrival(){
 
-  if(!chromePendingArrival ||
-     !ready ||
-     busy ||
-     !sjamTripsLoaded ||
-     returning ||
-     editing)return;
+  if(
 
-  const d = chromePendingArrival;
+    !ready||
 
-  chromePendingArrival = null;
+    busy||
 
-  const trip = active.find(r=>
+    !pendingArrival?.tripId||
 
-    r.id === d.tripId &&
-    r.rev === d.rev &&
-    r.status === 'aktif'
+    page===1
+
+  )return;
+
+  const trip=active.find(
+
+    a=>a.id===pendingArrival.tripId&&
+
+       a.rev===pendingArrival.rev&&
+
+       a.owner===uid
 
   );
 
-  const hash = new URLSearchParams(location.hash.slice(1));
+  pendingArrival=null;
 
-  if(hash.get('sjamArrival') === '1'){
+  if(location.hash){
 
     history.replaceState(
-      null,'',location.pathname+location.search
+
+      null,
+
+      '',
+
+      location.pathname+location.search
+
     );
 
   }
 
   if(!trip)return;
 
-  sjamPendingTripId = trip.id;
+  go(0);
 
-  openSjamArrival();
+  text(
+
+    'gpsStatus',
+
+    '🚑 '+trip.plate+
+    ' telah tiba. Tekan Sahkan Tiba di Pejabat selepas parkir.'
+
+  );
+
+  el('ongoing').scrollIntoView({
+
+    behavior:'smooth',
+
+    block:'center'
+
+  });
 
 }
 
-if('serviceWorker' in navigator){
+if(nativeAndroid){
 
-  navigator.serviceWorker.addEventListener(
-    'message',
-    event=>{
+  window.SJAMAndroid.onmessage=event=>{
 
-      if(event.data?.type === 'SJAM_ARRIVAL'){
+    try{
 
-        queueChromeArrival(event.data);
+      const message=JSON.parse(event.data);
+
+      if(message.gpsUid){
+
+        androidGPSUid=message.gpsUid;
+
+      }
+
+      if(message.message){
+
+        text('testResult',message.message);
+
+      }
+
+      if(message.action==='ARRIVAL'){
+
+        pendingArrival=message;
+
+        openPendingArrival();
+
+      }
+
+    }catch(error){
+
+      console.error(error);
+
+    }
+
+  };
+
+  sendAndroid('IDENTIFY');
+
+  sendAndroid('CHECK_NOTIFICATION');
+
+}else{
+
+  if('serviceWorker' in navigator){
+
+    navigator.serviceWorker.addEventListener(
+
+      'message',
+
+      event=>{
+
+        if(
+
+          event.data?.type==='SJAM4'||
+
+          event.data?.type==='SJAM5'||
+
+          event.data?.type==='SJAM_ARRIVAL'
+
+        ){
+
+          pendingArrival=event.data;
+
+          openPendingArrival();
+
+        }
+
+      }
+
+    );
+
+  }
+
+  document.addEventListener(
+
+    'visibilitychange',
+
+    ()=>{
+
+      if(document.hidden)return;
+
+      updatePermission();
+
+      if(
+        monitoringTrip&&
+        ownTrip(monitoringTrip)
+      ){
+
+        startMonitoring(monitoringTrip);
+
+      }else{
+
+        restoreMonitoring();
 
       }
 
@@ -2352,549 +3255,1390 @@ if('serviceWorker' in navigator){
 
 }
 
-const chromeArrivalHash =
-  new URLSearchParams(location.hash.slice(1));
-
-if(chromeArrivalHash.get('sjamArrival') === '1'){
-
-  queueChromeArrival({
-
-    tripId:chromeArrivalHash.get('tripId'),
-
-    rev:chromeArrivalHash.get('rev')
-
-  });
-
-}
-
-
 // ========================================
-// SEMAK GPS APABILA KEMBALI KE CHROME
+// SIMPAN PERJALANAN
 // ========================================
 
-document.addEventListener('visibilitychange',()=>{
+form.onsubmit=e=>{
 
-  if(isSjamAndroid())return;
+  e.preventDefault();
 
-  chromeLastFix = null;
+  if(!ready||busy)return;
 
-  if(!document.hidden){
+  const r=Object.fromEntries(
+    new FormData(form)
+  );
 
-    updateChromePermission();
+  if(returning){
 
-    requestFreshChromeFix();
+    for(const k of departure){
 
-    openPendingChromeArrival();
+      r[k]=returning[k]??'';
 
-  }
-
-});
-
-updateChromePermission();
-
-// ========================================
-// AUTO REGISTER SERVICE WORKER SJAM
-// ========================================
-
-window.addEventListener('load',async()=>{
-
-  if(isSjamAndroid())return;
-
-  try{
-
-    await prepareChromeWorker();
-
-    console.log(
-      '✅ Sistem notifikasi SJAM tersedia.'
-    );
-
-    updateChromePermission();
-
-  }catch(error){
-
-    console.error(error);
-
-    el('sjamChromeTestResult').textContent =
-      '❌ Service Worker: '+error.message;
-
-  }
-
-});
-
-// SEMAK SEMULA APABILA KEMBALI
-// DARIPADA TETAPAN TELEFON
-
-window.addEventListener('focus',()=>{
-
-  if(isSjamAndroid())return;
-
-  updateChromePermission();
-
-  if(
-    'Notification' in window &&
-    Notification.permission === 'granted'
-  ){
-
-    requestFreshChromeFix();
-
-  }
-
-});
-
-function showReady(){
- statusMsg('🟢 Sistem Online • Data Ujian Bersama SJAM','#d1e7dd');
-}
-async function connectFirebase(){
- const stops=[], loaded=new Set();
- let stopped=false;
- function stop(e){
-  stopped=true;stops.forEach(fn=>fn());gate(false);
-  statusMsg('Akses terhenti. Semak pautan, internet dan Rules. '+(e.code||e.message),'#f8d7da');
- }
- try{
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  const auth=firebase.auth();db=firebase.firestore();
-  const user=await new Promise((resolve,reject)=>{
-   const off=auth.onAuthStateChanged(u=>{off();resolve(u)},reject);
-  });
-  if(!user)await auth.signInAnonymously();
-  room=db.collection('demo').doc('sjam');
-  statusMsg('Memuatkan data bersama SJAM…');
-  for(const group of ['vehicles','trips']){
-   stops.push(room.collection(group).onSnapshot({includeMetadataChanges:true},snap=>{
-    if(stopped)return;
-    if(snap.metadata.fromCache){
-     loaded.delete(group);gate(false);statusMsg('Menunggu sambungan semula ke Firebase…');return;
     }
-    if(snap.metadata.hasPendingWrites)return;
-    const rows=snap.docs.map(d=>({...d.data(),id:d.id}));
-    if(group==='vehicles'){
-     vehicles=rows;renderVehicles();
-    }else{
-     active=rows.filter(r=>r.status==='aktif');
-     data=rows.filter(r=>r.status!=='aktif').sort((a,b)=>legs(b).localeCompare(legs(a)));
-     if(returning&&!busy&&!active.some(a=>a.id===returning.id&&a.rev===returning.rev)){resetLog();go(0)}
-     for(const opt of v.plate.options){
-      if(!opt.value)continue;
-      opt.disabled=!editing&&!returning&&active.some(r=>plateKey(r.plate)===plateKey(opt.value));
-      opt.text=opt.value+(opt.disabled?' (sedang keluar)':'');
-     }
-     if(!editing&&!returning&&v.plate.value&&!v.after.value)autoVehicle();
-    }
-      loaded.add(group);
-
-    if(loaded.size===2){
-
-      if(!ready){
-
-        gate(true);
-
-        showReady();
-
-        dashboard();
-
-        list();
-
-      }else{
-
-        dashboard();
-
-        list();
-
-      }
-
-           // DATA FIREBASE TELAH BERSEDIA
-
-      sjamTripsLoaded = true;
-
-      // SEMAK NOTIFIKASI ANDROID
-
-      openSjamArrival();
-
-      // SEMAK PEMANTAUAN GOOGLE CHROME
-
-      restoreChromeMonitoring();
-
-    }  
-  },stop));
-  }
- }catch(e){stop(e)}
-}
-// ========================================
-// SJAM - PAPAR DASHBOARD SERTA-MERTA
-// ========================================
-
-gate(false);
-
-resetLog();
-
-// Paparkan Dashboard
-sections.forEach((s,i)=>{
-
-  s.hidden = i !== 0;
-
-});
-
-nav.querySelector('button')
-  .classList.add('on');
-
-// Paparan sementara statistik
-el('year').textContent = '—';
-el('day').textContent = '—';
-
-// Maklumkan jika sambungan terlalu lambat
-setTimeout(()=>{
-
-  if(
-    !ready &&
-    sjamFirstLoad &&
-    statusBox.style.display === 'none'
-  ){
-
-    statusMsg(
-      '🟠 Sambungan perlahan. Semak internet anda.',
-      '#ffe5b4'
-    );
 
   }
 
-},10000);
+  if(![
 
-// Sambungkan Firebase selepas skrip bersedia
-window.addEventListener(
+    r.kind,
 
-  'DOMContentLoaded',
+    r.plate,
 
-  function(){
+    r.driver,
 
-    if(
-      typeof firebase === 'undefined' ||
-      typeof firebase.auth !== 'function' ||
-      typeof firebase.firestore !== 'function'
-    ){
+    r.trip,
 
-      statusMsg(
-        '🔴 Firebase gagal dimuatkan. Sila refresh.',
-        '#f8d7da'
+    r.date,
+
+    r.start,
+
+    r.before
+
+  ].every(x=>String(x??'').trim())){
+
+    alert('Lengkapkan maklumat perjalanan.');
+
+    return;
+
+  }
+
+  // MULAKAN PERJALANAN
+
+  if(!editing&&!returning){
+
+    if(active.some(a=>a.owner===uid)){
+
+      alert(
+
+        'Telefon ini masih mempunyai perjalanan aktif. '+
+
+        'Tamatkan perjalanan dahulu.'
+
       );
 
       return;
 
     }
 
-    connectFirebase();
+    const vehicleId=plateKey(r.plate);
 
-  },
+    const id='aktif-'+vehicleId;
 
-  {once:true}
+    if(active.some(a=>a.id===id)){
 
-);
-</script>
-<!-- =====================================
-     SJAM - POPUP PILIH MASA
-====================================== -->
+      alert('Kenderaan ini sedang digunakan.');
 
-<dialog
-  id="sjamTimeDialog"
-  aria-labelledby="sjamTimeTitle">
+      return;
 
-  <div
-    class="sjam-time-title"
-    id="sjamTimeTitle">
-    PILIH MASA
-  </div>
+    }
 
-  <div class="sjam-time-grid">
+    run(
 
-    <!-- PILIH JAM -->
+      ()=>writeRecord(
 
-    <div class="sjam-time-box">
+        'trips',
 
-      <label
-        for="sjamHour"
-        class="sjam-time-label">
-        JAM
-      </label>
+        id,
 
-      <select id="sjamHour"></select>
+        {
 
-    </div>
+          ...r,
 
-    <!-- PILIH MINIT -->
+          vehicleId:vehicleId,
 
-    <div class="sjam-time-box">
+          status:'aktif',
 
-      <label
-        for="sjamMinute"
-        class="sjam-time-label">
-        MINIT
-      </label>
+          after:'',
 
-      <select id="sjamMinute"></select>
+          end:'',
 
-    </div>
+          fuel:'0',
 
-  </div>
+          km:0,
 
-  <!-- BUTANG TINDAKAN -->
+          sig:''
 
-  <div class="sjam-time-actions">
+        }
 
-    <button
-      type="button"
-      class="sjam-time-clear"
-      onclick="clearTimePicker()">
-      Kosongkan
-    </button>
+      ),
 
-    <button
-      type="button"
-      class="sjam-time-cancel"
-      onclick="closeTimePicker()">
-      Batal
-    </button>
+      ()=>{
 
-    <button
-      type="button"
-      class="sjam-time-set"
-      onclick="saveTimePicker()">
-      SET
-    </button>
+        go(0);
 
-  </div>
+        autoTripId=id;
 
-</dialog>
+        restoreMonitoring();
 
-<script>
+      }
 
-// =====================================
-// SJAM - SISTEM PILIH MASA 24 JAM
-// =====================================
-
-let sjamSelectedTimeInput = null;
-
-const sjamTimeDialog =
-  document.getElementById('sjamTimeDialog');
-
-const sjamHour =
-  document.getElementById('sjamHour');
-
-const sjamMinute =
-  document.getElementById('sjamMinute');
-
-
-// =====================================
-// SENARAI JAM 00 HINGGA 23
-// =====================================
-
-for(let i=0; i<24; i++){
-
-  const value = String(i).padStart(2,'0');
-
-  sjamHour.add(
-    new Option(value,value)
-  );
-
-}
-
-
-// =====================================
-// SENARAI MINIT 00 HINGGA 59
-// =====================================
-
-for(let i=0; i<60; i++){
-
-  const value = String(i).padStart(2,'0');
-
-  sjamMinute.add(
-    new Option(value,value)
-  );
-
-}
-
-
-// =====================================
-// BUKA POPUP PILIH MASA
-// =====================================
-
-function openTimePicker(input){
-
-  if(input.disabled || input.readOnly){
-    return;
-  }
-
-  sjamSelectedTimeInput = input;
-
-  const currentValue = input.value;
-
-  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(currentValue)){
-
-    const parts = currentValue.split(':');
-
-    sjamHour.value = parts[0];
-
-    sjamMinute.value = parts[1];
-
-  }else{
-
-    sjamHour.value = '00';
-
-    sjamMinute.value = '00';
-
-  }
-
-  if(!sjamTimeDialog.open){
-
-    sjamTimeDialog.showModal();
-
-  }
-
-}
-
-
-// =====================================
-// SOKONGAN PAPAN KEKUNCI
-// =====================================
-
-function sjamTimeKey(event,input){
-
-  if(event.key === 'Tab'){
-    return;
-  }
-
-  if(event.key === 'Enter' ||
-     event.key === ' '){
-
-    event.preventDefault();
-
-    openTimePicker(input);
-
-    return;
-
-  }
-
-  if(event.key.length === 1 ||
-     event.key === 'Backspace' ||
-     event.key === 'Delete'){
-
-    event.preventDefault();
-
-  }
-
-}
-
-
-// =====================================
-// SIMPAN MASA
-// =====================================
-
-function saveTimePicker(){
-
-  const input = sjamSelectedTimeInput;
-
-  if(!input || input.disabled || input.readOnly){
-
-    closeTimePicker();
-
-    return;
-
-  }
-
-  const hour = sjamHour.value;
-
-  const minute = sjamMinute.value;
-
-  input.value = hour + ':' + minute;
-
-  input.dispatchEvent(
-    new Event('input',{bubbles:true})
-  );
-
-  input.dispatchEvent(
-    new Event('change',{bubbles:true})
-  );
-
-  closeTimePicker();
-
-}
-
-
-// =====================================
-// KOSONGKAN MASA
-// =====================================
-
-function clearTimePicker(){
-
-  const input = sjamSelectedTimeInput;
-
-  if(input && !input.disabled && !input.readOnly){
-
-    input.value = '';
-
-    input.dispatchEvent(
-      new Event('input',{bubbles:true})
     );
 
-    input.dispatchEvent(
-      new Event('change',{bubbles:true})
+    return;
+
+  }
+
+  // TAMATKAN ATAU EDIT REKOD
+
+  if(!signed){
+
+    alert('Sila tandatangan dahulu.');
+
+    return;
+
+  }
+
+  if(Number(r.after)<Number(r.before)){
+
+    alert('Semak bacaan meter selepas.');
+
+    return;
+
+  }
+
+  r.km=Number(
+
+    (
+      Number(r.after)-Number(r.before)
+    ).toFixed(1)
+
+  );
+
+  r.sig=canvas.toDataURL('image/png');
+
+  r.status='selesai';
+
+  if(r.sig.length>900000){
+
+    alert('Tandatangan terlalu besar.');
+
+    return;
+
+  }
+
+  const current=returning||editing;
+
+  const isReturning=!!returning;
+
+  const needGPS=
+
+    isReturning||
+
+    Number(r.after)!==Number(current.after);
+
+  run(
+
+    async()=>{
+
+      if(needGPS){
+
+        if(
+
+          Date.now()>verifiedUntil||
+
+          v.after.readOnly
+
+        ){
+
+          throw new Error(
+
+            'Pengesahan GPS tamat. '+
+
+            'Sila sahkan lokasi semula.'
+
+          );
+
+        }
+
+        await checkGPS();
+
+      }
+
+      if(isReturning){
+
+        await finishTrip(current,r);
+
+      }else{
+
+        await writeRecord(
+
+          'trips',
+
+          current.id,
+
+          {
+
+            ...current,
+
+            ...r
+
+          },
+
+          current
+
+        );
+
+      }
+
+    },
+
+    ()=>{
+
+      if(isReturning){
+
+        if(nativeAndroid){
+
+          sendAndroid('STOP_GPS',{
+
+            tripId:current.id
+
+          });
+
+        }
+
+        if(monitoringTrip?.id===current.id){
+
+          stopMonitoring();
+
+        }
+
+      }
+
+      el('search').value='';
+
+      el('period').value='';
+
+      renderRecords();
+
+      go(2);
+
+      alert(
+        '✅ Rekod berjaya disimpan.'
+      );
+
+    }
+
+  );
+
+};
+
+// ========================================
+// TRANSAKSI TAMAT PERJALANAN
+// ========================================
+
+async function finishTrip(a,r){
+
+  if(!/^[A-Za-z0-9]{20}$/.test(a.rev)){
+
+    throw new Error(
+      'ID perjalanan tidak sah.'
     );
 
   }
 
-  closeTimePicker();
+  await db.runTransaction(async tx=>{
+
+    const source=docRef('trips',a.id);
+
+    const destination=docRef('trips',a.rev);
+
+    const old=await tx.get(source);
+
+    checkRecord(old,a);
+
+    if(old.data().status!=='aktif'){
+
+      throw new Error(
+        'Perjalanan sudah ditamatkan.'
+      );
+
+    }
+
+    const completed=await tx.get(destination);
+
+    if(completed.exists){
+
+      throw new Error(
+        'Rekod telah disimpan.'
+      );
+
+    }
+
+    tx.set(destination,{
+
+      ...r,
+
+      id:a.rev,
+
+      owner:uid,
+
+      startedBy:old.data().owner,
+
+      finishedBy:uid,
+
+      sourceTripId:a.id,
+
+      sourceRev:a.rev,
+
+      status:'selesai',
+
+      rev:newRevision()
+
+    });
+
+    tx.delete(source);
+
+  });
 
 }
 
+// ========================================
+// PADAM REKOD
+// ========================================
 
-// =====================================
-// TUTUP POPUP
-// =====================================
-
-function closeTimePicker(){
-
-  sjamTimeDialog.close();
-
-  sjamSelectedTimeInput = null;
-
-}
-
-
-// =====================================
-// TEKAN LUAR POPUP UNTUK TUTUP
-// =====================================
-
-sjamTimeDialog.addEventListener('click',function(e){
-
-  if(e.target !== sjamTimeDialog){
-    return;
-  }
-
-  const rect = sjamTimeDialog.getBoundingClientRect();
+function removeRecord(group,record){
 
   if(
-    e.clientX < rect.left ||
-    e.clientX > rect.right ||
-    e.clientY < rect.top ||
-    e.clientY > rect.bottom
+
+    group==='vehicles'&&
+
+    active.some(
+
+      a=>plateKey(a.plate)===record.id
+
+    )
+
   ){
 
-    closeTimePicker();
+    alert(
+      'Tamatkan perjalanan dahulu.'
+    );
+
+    return;
 
   }
 
-});
+  if(!confirm(
 
-sjamTimeDialog.addEventListener('close',function(){
+    'Padam rekod '+record.plate+
+    ' untuk semua staf?'
 
-  sjamSelectedTimeInput = null;
+  ))return;
+
+  run(
+
+    ()=>writeRecord(
+
+      group,
+
+      record.id,
+
+      null,
+
+      record
+
+    ),
+
+    ()=>{
+
+      if(group==='vehicles'){
+
+        resetVehicle();
+
+      }
+
+    }
+
+  );
+
+}
+
+// ========================================
+// PAPAR PERJALANAN AKTIF
+// ========================================
+
+function renderActive(){
+
+  const root=el('ongoing');
+
+  root.replaceChildren();
+
+  if(!active.length){
+
+    root.textContent=
+      'Tiada perjalanan sedang berlangsung.';
+
+    return;
+
+  }
+
+  for(const a of active){
+
+    const box=createRecord(
+
+      root,
+
+      '<div class="record-title">'+
+
+      esc(a.plate)+
+
+      ' • Sedang keluar</div>'+
+
+      '<p>'+esc(a.driver)+
+
+      ' • '+esc(a.date)+
+
+      ' • '+esc(a.start)+'</p>'+
+
+      '<p>'+esc(a.trip)+'</p>'+
+
+      '<p>Meter sebelum: '+
+
+      esc(a.before)+' km</p>'
+
+    );
+
+    createButton(
+
+      box,
+
+      'Sahkan Tiba di Pejabat',
+
+      ()=>confirmArrival(a),
+
+      'blue'
+
+    );
+
+    // Pemilik perjalanan sahaja.
+
+    if(a.owner===uid){
+
+      createButton(
+
+        box,
+
+        '🔔 Aktifkan Notifikasi 100 Meter',
+
+        ()=>startMonitoring(a),
+
+        'green'
+
+      );
+
+    }
+
+  }
+
+}
+
+// ========================================
+// STATISTIK DASHBOARD
+// ========================================
+
+function dashboard(){
+
+  renderActive();
+
+  renderVehicles();
+
+  const date=today();
+
+  const month=date.slice(0,7);
+
+  const year=date.slice(0,4);
+
+  text(
+
+    'yearCount',
+
+    data.filter(
+
+      r=>String(r.date).startsWith(year)
+
+    ).length
+
+  );
+
+  text(
+
+    'dayCount',
+
+    data.filter(
+
+      r=>r.date===date
+
+    ).length
+
+  );
+
+  const monthName=new Date(date)
+    .toLocaleDateString(
+
+      'ms-MY',
+
+      {
+
+        month:'long',
+
+        year:'numeric',
+
+        timeZone:'Asia/Kuala_Lumpur'
+
+      }
+
+    );
+
+  text(
+
+    'monthTitle',
+
+    'Statistik bulanan • '+monthName
+
+  );
+
+  const groups=new Map();
+
+  for(const r of data){
+
+    if(!String(r.date).startsWith(month)){
+
+      continue;
+
+    }
+
+    const id=plateKey(r.plate);
+
+    const group=groups.get(id)||{
+
+      plate:r.plate,
+
+      count:0,
+
+      km:0,
+
+      cost:0
+
+    };
+
+    group.count++;
+
+    group.km+=Number(r.km||0);
+
+    group.cost+=Math.round(
+
+      Number(r.fuel||0)*100
+
+    );
+
+    groups.set(id,group);
+
+  }
+
+  const monthly=el('monthlyStats');
+
+  const usage=el('vehicleStats');
+
+  monthly.replaceChildren();
+
+  usage.replaceChildren();
+
+  const ambulances=vehicles.filter(
+
+    a=>String(a.kind).toLowerCase()
+      ==='ambulans'
+
+  );
+
+  if(!ambulances.length){
+
+    monthly.textContent=
+      'Tiada ambulans berdaftar.';
+
+  }
+
+  for(const vehicle of ambulances){
+
+    const a=groups.get(vehicle.id)||{
+
+      km:0,
+
+      cost:0
+
+    };
+
+    createRecord(
+
+      monthly,
+
+      '<div class="record-title">'+
+
+      esc(vehicle.plate)+
+
+      '</div>'+
+
+      '<div class="grid">'+
+
+      '<div class="card"><strong>'+
+
+      a.km.toFixed(1)+
+
+      '</strong>Jarak (KM)</div>'+
+
+      '<div class="card"><strong>'+
+
+      money(a.cost/100)+
+
+      '</strong>Kos Bahan Api (RM)</div>'+
+
+      '</div>'
+
+    );
+
+  }
+
+  for(const a of groups.values()){
+
+    createRecord(
+
+      usage,
+
+      '<b>'+esc(a.plate)+'</b>'+
+
+      '<p>'+a.count+' kali keluar</p>'+
+
+      '<p>'+a.km.toFixed(1)+' km</p>'+
+
+      '<p>RM '+money(a.cost/100)+'</p>'
+
+    );
+
+  }
+
+  if(!groups.size){
+
+    usage.textContent=
+      'Tiada perjalanan selesai bulan ini.';
+
+  }
+
+}
+
+// ========================================
+// REKOD DISIMPAN DAN CETAK PDF
+// ========================================
+
+function renderRecords(){
+
+  const query=el('search').value
+    .trim()
+    .toLowerCase();
+
+  const period=el('period').value;
+
+  const filtered=data.filter(r=>
+
+    String(r.date).startsWith(period)&&
+
+    [
+
+      r.kind,
+
+      r.plate,
+
+      r.driver,
+
+      r.helper,
+
+      r.trip,
+
+      r.date
+
+    ].join(' ').toLowerCase()
+      .includes(query)
+
+  );
+
+  text(
+
+    'recordCount',
+
+    filtered.length+' rekod ditemui'
+
+  );
+
+  el('printButton').disabled=
+    !filtered.length;
+
+  const root=el('records');
+
+  root.replaceChildren();
+
+  let table=
+
+    '<h2>St. John Ambulans Malaysia</h2>'+
+
+    '<h3>Kawasan Kelantan Utara, Kota Bharu</h3>'+
+
+    '<h3>Butir-butir Penggunaan Kenderaan</h3>'+
+
+    '<table><thead><tr>';
+
+  const columns=[
+
+    'Kenderaan',
+
+    'Tarikh',
+
+    'Meter Sebelum',
+
+    'Masa',
+
+    'Kru',
+
+    'Tujuan',
+
+    'Meter Selepas',
+
+    'KM',
+
+    'Bahan Api',
+
+    'RM',
+
+    'Tandatangan'
+
+  ];
+
+  table+=columns.map(
+
+    title=>'<th>'+title+'</th>'
+
+  ).join('');
+
+  table+='</tr></thead><tbody>';
+
+  for(const r of filtered){
+
+    const crew=[r.driver,r.helper]
+      .filter(Boolean)
+      .join(' / ');
+
+    const date=String(r.date)
+      .split('-')
+      .reverse()
+      .join('/');
+
+    const time=r.start+' – '+r.end;
+
+    const image=validSignature(r.sig)
+
+      ? '<img class="signature-image" '+
+        'alt="Tandatangan" src="'+r.sig+'">'
+
+      : '—';
+
+    const box=document.createElement('div');
+
+    box.className='box';
+
+    box.innerHTML=
+
+      '<h2>'+esc(r.plate)+
+
+      ' • '+esc(r.kind)+'</h2>'+
+
+      '<p>'+esc(date)+' • '+esc(time)+'</p>'+
+
+      '<p><b>'+esc(crew)+'</b></p>'+
+
+      '<p>'+esc(r.trip)+'</p>'+
+
+      '<p>Meter: '+esc(r.before)+
+
+      ' → '+esc(r.after)+'</p>'+
+
+      '<p>Jarak: '+esc(r.km)+' km</p>'+
+
+      '<p>'+esc(r.fuelType)+
+
+      ' • RM '+money(r.fuel)+'</p>'+
+
+      image;
+
+    const buttons=document.createElement('div');
+
+    buttons.className='grid';
+
+    createButton(
+
+      buttons,
+
+      'Edit',
+
+      ()=>{
+
+        resetLog(r,false);
+
+        go(1);
+
+      },
+
+      'blue'
+
+    );
+
+    createButton(
+
+      buttons,
+
+      'Padam',
+
+      ()=>removeRecord('trips',r),
+
+      'red'
+
+    );
+
+    box.append(buttons);
+
+    root.append(box);
+
+    const cells=[
+
+      r.plate+' • '+r.kind,
+
+      date,
+
+      r.before,
+
+      time,
+
+      crew,
+
+      r.trip,
+
+      r.after,
+
+      r.km,
+
+      r.fuelType,
+
+      money(r.fuel)
+
+    ];
+
+    table+='<tr>'+
+
+      cells.map(
+
+        value=>'<td>'+esc(value)+'</td>'
+
+      ).join('')+
+
+      '<td>'+image+'</td></tr>';
+
+  }
+
+  table+='</tbody></table>'+
+
+    '<p>Disahkan dan disemak oleh '+
+
+    '________________________ '+
+
+    'Tarikh _____________</p>';
+
+  el('printArea').innerHTML=table;
+
+}
+
+el('search').oninput=renderRecords;
+
+el('period').oninput=renderRecords;
+
+// ========================================
+// PENGURUSAN AKSES STAF
+// ========================================
+
+el('copyUID').onclick=async()=>{
+
+  try{
+
+    await navigator.clipboard.writeText(uid);
+
+    text('copyUID','✅ UID disalin');
+
+  }catch{
+
+    alert(uid);
+
+  }
+
+};
+
+async function manageStaff(approve){
+
+  const id=el('newUID').value.trim();
+
+  if(
+
+    !/^[A-Za-z0-9_-]{10,128}$/.test(id)||
+
+    id===uid
+
+  ){
+
+    alert('Semak UID staf.');
+
+    return;
+
+  }
+
+  if(!confirm(
+
+    (approve?'Luluskan ':'Tarik akses ')+id+'?'
+
+  ))return;
+
+  try{
+
+    const ref=docRef('staff',id);
+
+    if(approve){
+
+      await ref.set({
+
+        role:'staff'
+
+      });
+
+    }else{
+
+      await ref.delete();
+
+    }
+
+    el('newUID').value='';
+
+    alert('✅ Proses berjaya.');
+
+  }catch(error){
+
+    alert(error.message);
+
+  }
+
+}
+
+el('approveStaff').onclick=()=>
+  manageStaff(true);
+
+el('removeStaff').onclick=()=>
+  manageStaff(false);
+
+// ========================================
+// SAMBUNGAN FIREBASE
+// ========================================
+
+function lockApplication(message){
+
+  ready=false;
+
+  el('application').hidden=true;
+
+  stopMonitoring(false);
+
+  statusMessage(message);
+
+  el('accessBox').open=true;
+
+}
+
+async function connectFirebase(){
+
+  if(!firebase.apps.length){
+
+    firebase.initializeApp(firebaseConfig);
+
+  }
+
+  const auth=firebase.auth();
+
+  db=firebase.firestore();
+
+  const user=await new Promise(
+
+    (resolve,reject)=>{
+
+      const unsubscribe=
+
+        auth.onAuthStateChanged(
+
+          current=>{
+
+            unsubscribe();
+
+            resolve(current);
+
+          },
+
+          reject
+
+        );
+
+    }
+
+  );
+
+  uid=user
+
+    ? user.uid
+
+    : (await auth.signInAnonymously())
+      .user.uid;
+
+  room=db.collection('demo').doc('sjam');
+
+  text('staffUID',uid);
+
+  el('accessBox').hidden=false;
+
+  let stops=[];
+
+  const loaded=new Set();
+
+  function failed(error){
+
+    console.error(error);
+
+    lockApplication(
+
+      'Akses rekod gagal. '+error.message
+
+    );
+
+  }
+
+  docRef('staff',uid).onSnapshot(
+
+    {
+
+      includeMetadataChanges:true
+
+    },
+
+    snapshot=>{
+
+      if(snapshot.metadata.fromCache){
+
+        if(!ready){
+
+          statusMessage(
+            'Menunggu sambungan Firebase...'
+          );
+
+        }
+
+        return;
+
+      }
+
+      const role=snapshot.data()?.role;
+
+      el('adminBox').hidden=role!=='admin';
+
+      if(!['admin','staff'].includes(role)){
+
+        stops.forEach(stop=>stop());
+
+        stops=[];
+
+        loaded.clear();
+
+        if(nativeAndroid&&monitoringTrip){
+
+          sendAndroid('STOP_LOCAL');
+
+        }
+
+        active=[];
+
+        data=[];
+
+        vehicles=[];
+
+        resetLog();
+
+        resetVehicle();
+
+        dashboard();
+
+        renderRecords();
+
+        lockApplication(
+
+          'Akses rekod belum diluluskan. '+
+
+          'Salin UID telefon untuk pentadbir.'
+
+        );
+
+        return;
+
+      }
+
+      if(stops.length)return;
+
+      el('accessBox').open=false;
+
+      for(const group of [
+        'vehicles','trips'
+      ]){
+
+        const unsubscribe=
+
+          room.collection(group).onSnapshot(
+
+            {
+
+              includeMetadataChanges:true
+
+            },
+
+            snap=>{
+
+              if(snap.metadata.fromCache){
+
+                loaded.delete(group);
+
+                ready=false;
+
+                if(!nativeAndroid){
+
+                  stopMonitoring(false);
+
+                }
+
+                el('application').hidden=true;
+
+                statusMessage(
+
+                  'Menunggu internet. '+
+
+                  'Ujian notifikasi masih tersedia.'
+
+                );
+
+                return;
+
+              }
+
+              if(snap.metadata.hasPendingWrites){
+
+                return;
+
+              }
+
+              const rows=snap.docs.map(
+
+                d=>({
+
+                  ...d.data(),
+
+                  id:d.id
+
+                })
+
+              );
+
+              if(group==='vehicles'){
+
+                vehicles=rows;
+
+              }else{
+
+                active=rows.filter(
+
+                  r=>r.status==='aktif'
+
+                );
+
+                data=rows.filter(
+
+                  r=>r.status!=='aktif'
+
+                ).sort(
+
+                  (a,b)=>
+
+                    (b.date+' '+b.start)
+
+                    .localeCompare(
+
+                      a.date+' '+a.start
+
+                    )
+
+                );
+
+              }
+
+              loaded.add(group);
+
+              if(loaded.size===2){
+
+                ready=true;
+
+                el('application').hidden=false;
+
+                statusMessage(
+
+                  '🟢 Sistem Online • '+
+
+                  (role==='admin'
+
+                    ? 'Pentadbir'
+
+                    : 'Staf'),
+
+                  true
+
+                );
+
+                if(
+
+                  returning&&
+
+                  !busy&&
+
+                  !active.some(
+
+                    a=>a.id===returning.id&&
+
+                       a.rev===returning.rev
+
+                  )
+
+                ){
+
+                  go(0);
+
+                }
+
+                dashboard();
+
+                renderRecords();
+
+                restoreMonitoring();
+
+              }
+
+            },
+
+            failed
+
+          );
+
+        stops.push(unsubscribe);
+
+      }
+
+    },
+
+    failed
+
+  );
+
+}
+
+// ========================================
+// MUAT FIREBASE SECARA BERASINGAN
+// BUTANG NOTIFIKASI TIDAK PERLU MENUNGGU
+// ========================================
+
+async function loadFirebase(){
+
+  const modules=[
+
+    'app',
+
+    'auth',
+
+    'firestore'
+
+  ];
+
+  for(const module of modules){
+
+    await new Promise(
+
+      (resolve,reject)=>{
+
+        const script=
+          document.createElement('script');
+
+        script.src=
+
+          'https://www.gstatic.com/firebasejs/'+
+
+          '11.10.0/firebase-'+
+
+          module+
+
+          '-compat.js';
+
+        script.onload=resolve;
+
+        script.onerror=()=>reject(
+
+          new Error(
+
+            'Firebase '+module+
+            ' gagal dimuatkan.'
+
+          )
+
+        );
+
+        document.head.appendChild(script);
+
+      }
+
+    );
+
+  }
+
+  await connectFirebase();
+
+}
+
+// ========================================
+// MULAKAN SISTEM
+// ========================================
+
+go(0);
+
+resetLog();
+
+loadFirebase().catch(error=>{
+
+  console.error(error);
+
+  lockApplication(
+
+    'Firebase gagal disambungkan. '+
+
+    error.message+
+
+    ' Ujian notifikasi masih tersedia.'
+
+  );
 
 });
 
 </script>
 
 </body>
+
 </html>
-
-
-
-
