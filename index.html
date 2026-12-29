@@ -160,29 +160,29 @@ input[readonly]{background:#edf3f7;color:#345b72}
 
 @media(max-width:400px){
 
-  #sjamTimeDialog{
+#sjamTimeDialog{
     padding:18px;
     border-radius:20px;
   }
 
-  .sjam-time-grid{
+.sjam-time-grid{
     gap:10px;
   }
 
-  .sjam-time-box{
+.sjam-time-box{
     padding:10px;
   }
 
-  #sjamTimeDialog select{
+#sjamTimeDialog select{
     height:68px;
     font-size:28px;
   }
 
-  .sjam-time-actions{
+.sjam-time-actions{
     gap:6px;
   }
 
-  .sjam-time-actions button{
+.sjam-time-actions button{
     font-size:13px;
     padding:13px 3px;
   }
@@ -191,11 +191,14 @@ input[readonly]{background:#edf3f7;color:#345b72}
 
 @media print{#sjamArrivalPopup{display:none!important}}
 
-/* SEMBUNYIKAN UJIAN NOTIFIKASI CHROME */
+/* PAPARKAN UJIAN NOTIFIKASI CHROME */
 
-#sjamChromeTestResult,
+#sjamChromeTestResult {
+    display: block;
+}
+
 #sjamChromeBox button[onclick="testChromeNotification()"] {
-    display: none !important;
+    display: flex;
 }
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
@@ -228,21 +231,21 @@ font-weight:600;">
 <section>
 <div class="grid">
 
-  <div class="card">
+<div class="card">
 
-    <strong id="year">—</strong>
+<strong id="year">—</strong>
 
-    Rekod tahun ini
+Rekod tahun ini
 
-  </div>
+</div>
 
-  <div class="card">
+<div class="card">
 
-    <strong id="day">—</strong>
+<strong id="day">—</strong>
 
-    Rekod hari ini
+Rekod hari ini
 
-  </div>
+</div>
 
 </div>
 <article><h2>Tindakan pantas</h2><div class="actions"><button class="blue" onclick="go(1)">＋ Tambah rekod perjalanan</button><button class="green" onclick="go(2)">Lihat & cari rekod</button></div></article>
@@ -261,7 +264,7 @@ padding:15px;
 margin-top:15px;
 ">
 
-  <div style="
+<div style="
   font-size:16px;
   font-weight:700;
   color:#286246;
@@ -269,7 +272,7 @@ margin-top:15px;
     🔔 Notifikasi Ketibaan
   </div>
 
-  <div id="sjamChromeStatus"
+<div id="sjamChromeStatus"
   role="status"
   style="
   font-size:14px;
@@ -278,7 +281,7 @@ margin-top:15px;
     Pemantauan GPS belum aktif.
   </div>
 
-  <div id="sjamChromeDistance"
+<div id="sjamChromeDistance"
   style="
   font-size:16px;
   font-weight:600;
@@ -287,7 +290,6 @@ margin-top:15px;
     📍 Jarak dari pejabat — 
   </div>
 
-  
 <div id="sjamChromePermission"
      role="status"
      style="font-size:14px;margin-bottom:12px;color:#456174;">
@@ -307,7 +309,7 @@ margin-top:15px;
      style="font-size:13px;margin-bottom:12px;color:#456174;">
 </div>
 
-  <button
+<button
     type="button"
     id="sjamStopChrome"
     style="
@@ -319,7 +321,7 @@ margin-top:15px;
     Hentikan Pemantauan GPS
   </button>
 
-  <div style="
+<div style="
   font-size:12px;
   color:#64748b;
   margin-top:10px;">
@@ -1381,6 +1383,8 @@ let chromeAutoTripId = null, chromePendingArrival = null, chromeTesting = false;
 
 const chromeStorageKey = 'sjam-chrome-gps-v2';
 
+let chromePhonePending = null;
+
 const chromeGPSOptions = {
   enableHighAccuracy:true,
   maximumAge:0,
@@ -1633,7 +1637,7 @@ async function testChromeNotification(){
           'Ujian notifikasi Chrome SJAM berjaya. '+
           'Sistem notifikasi ketibaan sedia digunakan.',
 
-        icon:chromeIcon,
+       
 
         tag:'sjam-test-'+Date.now(),
 
@@ -2033,84 +2037,146 @@ function requestFreshChromeFix(){
 // NOTIFIKASI KETIBAAN SEBENAR
 // ========================================
 
+
 async function sendChromeArrival(trip,token,fix){
 
-  // Popup sudah direkodkan sebagai berjaya dan GPS dihentikan.
-  // Jangan gunakan chromeSessionValid di sini kerana chromeNotified sudah true.
-  const stillActive=()=>token===chromeWatchVersion &&
-    ready && chromeNotified &&
-    chromeTrip?.id===trip.id &&
-    chromeTrip?.rev===trip.rev &&
-    chromeTripIsActive(trip);
-
-  if(chromeSending ||
-     !stillActive() ||
-     !chromeHasExited ||
-     !chromeInside(fix))return;
-
-  if(!('Notification' in window) ||
-     Notification.permission !== 'granted'){
-
-    updateChromePermission();
-    chromeGPSStatus(
-      '✅ Popup ketibaan dipaparkan. Notifikasi telefon belum dibenarkan.'
-    );
-
+  if(
+    token !== chromeWatchVersion ||
+    !ready ||
+    !chromeNotified ||
+    !chromeHasExited ||
+    !chromeTripIsActive(trip) ||
+    !chromeInside(fix)
+  ){
     return;
   }
 
-  chromeSending=true;
+  // Simpan ketibaan yang telah dikesan
+  // untuk percubaan notifikasi semula.
+
+  chromePhonePending = {
+    trip:trip,
+    token:token
+  };
+
+  await retryChromeArrival();
+
+}
+
+
+async function retryChromeArrival(){
+
+  if(!chromePhonePending || chromeSending){
+    return;
+  }
+
+  const pending = chromePhonePending;
+  const {trip,token} = pending;
+
+  const stillActive = ()=>(
+    token === chromeWatchVersion &&
+    ready &&
+    chromeNotified &&
+    chromeTrip?.id === trip.id &&
+    chromeTrip?.rev === trip.rev &&
+    chromeTripIsActive(trip)
+  );
+
+  if(!stillActive())return;
+
+  if(
+    !('Notification' in window) ||
+    Notification.permission !== 'granted'
+  ){
+
+    updateChromePermission();
+
+    chromeGPSStatus(
+      '✅ Ketibaan dikesan. '+
+      'Sila benarkan notifikasi telefon.'
+    );
+
+    return;
+
+  }
+
+  chromeSending = true;
 
   try{
 
-    const reg=await prepareChromeWorker();
+    const reg = await prepareChromeWorker();
 
     if(!stillActive())return;
 
-    if(!chromeInside(fix) ||
-       Notification.permission!=='granted'){
-      throw Error('Bacaan GPS luput atau kebenaran notifikasi berubah.');
-    }
-
     await reg.showNotification(
-      '🚑 SJAM • '+trip.plate+' TELAH SAMPAI DI PEJABAT',
+
+      '🚑 SJAM • '+trip.plate+
+      ' TELAH SAMPAI DI PEJABAT',
+
       {
-        body:'Dalam lingkungan 100 meter dari pejabat SJAM (anggaran GPS). Selepas parkir, sila lengkapkan rekod perjalanan.',
+
+        body:
+          'Kenderaan telah dikesan dalam '+
+          'lingkungan 100 meter dari pejabat SJAM. '+
+          'Sila lengkapkan rekod selepas parkir.',
+
         tag:'sjam-arrival-'+trip.rev,
+
+        timestamp:Date.now(),
+
         silent:false,
+
         vibrate:[500,250,500],
+
         data:{
           url:'./',
           tripId:trip.id,
           rev:trip.rev
         }
+
       }
+
     );
 
-    if(!stillActive())return;
+    if(chromePhonePending === pending){
+      chromePhonePending = null;
+    }
 
-    chromeGPSStatus(
-      '✅ Popup ketibaan dipaparkan dan notifikasi telefon dihantar.'
-    );
+    if(stillActive()){
+
+      chromeGPSStatus(
+        '✅ Notifikasi ketibaan telah dihantar.'
+      );
+
+    }
 
   }catch(error){
 
     if(stillActive()){
+
       chromeGPSStatus(
-        '✅ Popup ketibaan dipaparkan. Notifikasi telefon gagal: '+error.message
+        '⚠️ Ketibaan dikesan. '+
+        'Notifikasi telefon belum berjaya: '+
+        error.message
       );
-      updateChromePermission();
+
     }
 
-    console.warn('SJAM notifikasi:',error);
+    console.error(
+      'SJAM Notification Error:',
+      error
+    );
 
   }finally{
 
-    if(token===chromeWatchVersion)chromeSending=false;
+    if(token === chromeWatchVersion){
+      chromeSending = false;
+    }
 
   }
 
 }
+
 
 
 // ========================================
@@ -2118,6 +2184,8 @@ async function sendChromeArrival(trip,token,fix){
 // ========================================
 
 function stopChromeMonitoring(){
+
+  chromePhonePending = null;
 
   document.getElementById('sjamArrivalPopup')?.remove();
 
@@ -2485,23 +2553,63 @@ if(chromeArrivalHash.get('sjamArrival') === '1'){
 // SEMAK GPS APABILA KEMBALI KE CHROME
 // ========================================
 
-document.addEventListener('visibilitychange',()=>{
 
-  if(isSjamAndroid())return;
+function resumeSjamChrome(){
 
-  chromeLastFix = null;
+  if(isSjamAndroid() || document.hidden){
+    return;
+  }
 
-  if(!document.hidden){
+  updateChromePermission();
 
-    updateChromePermission();
+  if(!ready)return;
 
-    requestFreshChromeFix();
+  restoreChromeMonitoring();
 
-    openPendingChromeArrival();
+  if(
+    chromeTrip &&
+    chromeTripIsActive(chromeTrip) &&
+    !chromeNotified &&
+    chromeWatchId === null
+  ){
+
+    startChromeMonitoring(chromeTrip,true);
 
   }
 
+  requestFreshChromeFix();
+
+  openPendingChromeArrival();
+
+  void retryChromeArrival();
+
+}
+
+
+document.addEventListener(
+  'visibilitychange',
+  ()=>{
+
+    if(isSjamAndroid())return;
+
+    chromeLastFix = null;
+
+    if(!document.hidden){
+
+      resumeSjamChrome();
+
+    }
+
+  }
+);
+
+
+window.addEventListener('online',()=>{
+
+  resumeSjamChrome();
+
 });
+
 
 updateChromePermission();
 
@@ -2539,11 +2647,7 @@ window.addEventListener('load',async()=>{
 
 window.addEventListener('focus',()=>{
 
-  if(isSjamAndroid())return;
-
-  updateChromePermission();
-
-  requestFreshChromeFix();
+  resumeSjamChrome();
 
 });
 
@@ -2704,70 +2808,70 @@ window.addEventListener(
   id="sjamTimeDialog"
   aria-labelledby="sjamTimeTitle">
 
-  <div
+<div
     class="sjam-time-title"
     id="sjamTimeTitle">
     PILIH MASA
   </div>
 
-  <div class="sjam-time-grid">
+<div class="sjam-time-grid">
 
-    <!-- PILIH JAM -->
+<!-- PILIH JAM -->
 
-    <div class="sjam-time-box">
+<div class="sjam-time-box">
 
-      <label
+<label
         for="sjamHour"
         class="sjam-time-label">
         JAM
       </label>
 
-      <select id="sjamHour"></select>
+<select id="sjamHour"></select>
 
-    </div>
+</div>
 
-    <!-- PILIH MINIT -->
+<!-- PILIH MINIT -->
 
-    <div class="sjam-time-box">
+<div class="sjam-time-box">
 
-      <label
+<label
         for="sjamMinute"
         class="sjam-time-label">
         MINIT
       </label>
 
-      <select id="sjamMinute"></select>
+<select id="sjamMinute"></select>
 
-    </div>
+</div>
 
-  </div>
+</div>
 
-  <!-- BUTANG TINDAKAN -->
+<!-- BUTANG TINDAKAN -->
 
-  <div class="sjam-time-actions">
+<div class="sjam-time-actions">
 
-    <button
+<button
       type="button"
       class="sjam-time-clear"
       onclick="clearTimePicker()">
       Kosongkan
     </button>
 
-    <button
+<button
       type="button"
       class="sjam-time-cancel"
       onclick="closeTimePicker()">
       Batal
     </button>
 
-    <button
+<button
       type="button"
       class="sjam-time-set"
       onclick="saveTimePicker()">
       SET
     </button>
 
-  </div>
+</div>
 
 </dialog>
 
@@ -3000,5 +3104,4 @@ sjamTimeDialog.addEventListener('close',function(){
 
 </body>
 </html>
-
 
