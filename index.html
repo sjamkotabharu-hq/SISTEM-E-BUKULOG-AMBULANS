@@ -978,6 +978,11 @@ function writeDoc(group,id,value,old,skip=false){
    // Semua staf yang dibenarkan oleh Firebase
 // boleh edit dan padam rekod perjalanan.
 
+if(group!=='trips' && snap.data().owner!==user.uid){
+  throw new Error(
+    'Hanya pencipta boleh mengubah maklumat kenderaan ini.'
+  );
+} 
  }else if(snap.exists){
    throw new Error('Rekod ini sudah wujud.');
   }
@@ -1516,7 +1521,7 @@ let chromeAutoTripId = null, chromePendingArrival = null, chromeTesting = false;
 
 const chromeStorageKey = 'sjam-chrome-gps-v2';
 
-let chromePhonePending = null;
+let chromePhoneSent = false;
 
 const chromeGPSOptions = {
   enableHighAccuracy:true,
@@ -1852,7 +1857,8 @@ function saveChromeMonitoring(){
         rev:chromeTrip.rev,
         owner:chromeTrip.owner,
         exited:chromeHasExited,
-        notified:chromeNotified
+        notified:chromeNotified,
+phoneSent:chromePhoneSent
       })
     );
 
@@ -2166,31 +2172,25 @@ function requestFreshChromeFix(){
 }
 
 
-// ========================================
-// NOTIFIKASI KETIBAAN SEBENAR
-// ========================================
 
+
+// ========================================
+// SJAM - NOTIFIKASI KETIBAAN CHROME V4
+// ========================================
 
 async function sendChromeArrival(trip,token,fix){
 
   if(
     token !== chromeWatchVersion ||
-    !ready ||
-    !chromeNotified ||
-    !chromeHasExited ||
-    !chromeTripIsActive(trip) ||
-    !chromeInside(fix)
+    chromeTrip?.id !== trip.id ||
+    chromeTrip?.rev !== trip.rev ||
+    !chromeNotified
   ){
     return;
   }
 
-  // Simpan ketibaan yang telah dikesan
-  // untuk percubaan notifikasi semula.
-
-  chromePhonePending = {
-    trip:trip,
-    token:token
-  };
+  // Ketibaan GPS telah disahkan oleh
+  // handleChromePosition().
 
   await retryChromeArrival();
 
@@ -2199,19 +2199,30 @@ async function sendChromeArrival(trip,token,fix){
 
 async function retryChromeArrival(){
 
-  if(!chromePhonePending || chromeSending){
+  if(
+    isSjamAndroid() ||
+    !ready ||
+    !chromeTrip ||
+    !chromeHasExited ||
+    !chromeNotified ||
+    chromePhoneSent ||
+    chromeSending
+  ){
     return;
   }
 
-  const pending = chromePhonePending;
-  const {trip,token} = pending;
+  const trip = chromeTrip;
+  const token = chromeWatchVersion;
+
+  const sameTrip = ()=>(
+    token === chromeWatchVersion &&
+    chromeTrip?.id === trip.id &&
+    chromeTrip?.rev === trip.rev
+  );
 
   const stillActive = ()=>(
-    token === chromeWatchVersion &&
+    sameTrip() &&
     ready &&
-    chromeNotified &&
-    chromeTrip?.id === trip.id &&
-    chromeTrip?.rev === trip.rev &&
     chromeTripIsActive(trip)
   );
 
@@ -2225,8 +2236,8 @@ async function retryChromeArrival(){
     updateChromePermission();
 
     chromeGPSStatus(
-      '✅ Ketibaan dikesan. '+
-      'Sila benarkan notifikasi telefon.'
+      '⚠️ Ketibaan dikesan. '+
+      'Notifikasi telefon belum dibenarkan.'
     );
 
     return;
@@ -2235,80 +2246,131 @@ async function retryChromeArrival(){
 
   chromeSending = true;
 
+  chromeGPSStatus(
+    '⏳ Ketibaan dikesan. '+
+    'Sedang menghantar notifikasi telefon...'
+  );
+
   try{
 
     const reg = await prepareChromeWorker();
 
     if(!stillActive())return;
 
-    await reg.showNotification(
+    const tag = 'sjam-arrival-'+trip.rev;
 
-      '🚑 SJAM • '+trip.plate+
-      ' TELAH SAMPAI DI PEJABAT',
+    // Semak jika notifikasi yang sama
+    // sudah berada dalam panel telefon.
 
-      {
+    let existing = [];
 
-        body:
-          'Kenderaan telah dikesan dalam '+
-          'lingkungan 100 meter dari pejabat SJAM. '+
-          'Sila lengkapkan rekod selepas parkir.',
+    if(typeof reg.getNotifications === 'function'){
 
-        tag:'sjam-arrival-'+trip.rev,
+      try{
 
-        timestamp:Date.now(),
+        existing = await reg.getNotifications({
+          tag:tag
+        });
 
-        silent:false,
+      }catch(error){
 
-        vibrate:[500,250,500],
-
-        data:{
-          url:'./',
-          tripId:trip.id,
-          rev:trip.rev
-        }
+        console.warn(error);
 
       }
 
-    );
-
-    if(chromePhonePending === pending){
-      chromePhonePending = null;
     }
 
-    if(stillActive()){
+    if(!stillActive())return;
+
+    if(
+      Notification.permission !== 'granted'
+    ){
+      throw new Error(
+        'Kebenaran notifikasi tidak tersedia.'
+      );
+    }
+
+    if(!existing.length){
+
+      await reg.showNotification(
+
+        '🚑 '+trip.plate+
+        ' — TELAH SAMPAI DI PEJABAT',
+
+        {
+
+          body:
+            'Kenderaan telah dikesan dalam '+
+            'lingkungan 100 meter dari pejabat SJAM. '+
+            'Sila lengkapkan rekod perjalanan selepas parkir.',
+
+          tag:tag,
+
+          timestamp:Date.now(),
+
+          silent:false,
+
+          vibrate:[500,250,500,250,500],
+
+          data:{
+            type:'SJAM_ARRIVAL',
+            url:'./',
+            tripId:trip.id,
+            rev:trip.rev
+          }
+
+        }
+
+      );
+
+    }
+
+    // Simpan status hanya selepas
+    // notifikasi diterima oleh Chrome.
+
+    if(sameTrip()){
+
+      chromePhoneSent = true;
+
+      saveChromeMonitoring();
 
       chromeGPSStatus(
-        '✅ Notifikasi ketibaan telah dihantar.'
+        '✅ '+trip.plate+
+        ' — Ketibaan dikesan. '+
+        'Notifikasi telah dihantar ke Chrome.'
       );
 
     }
 
   }catch(error){
 
-    if(stillActive()){
+    if(sameTrip()){
 
       chromeGPSStatus(
         '⚠️ Ketibaan dikesan. '+
-        'Notifikasi telefon belum berjaya: '+
+        'Notifikasi belum berjaya: '+
         error.message
       );
 
     }
 
     console.error(
-      'SJAM Notification Error:',
+      'SJAM Arrival Notification:',
       error
     );
 
   }finally{
 
-    if(token === chromeWatchVersion){
+    if(sameTrip()){
+
       chromeSending = false;
+
     }
 
   }
 
 }
+
 
 
 
@@ -2318,7 +2380,7 @@ async function retryChromeArrival(){
 
 function stopChromeMonitoring(){
 
-  chromePhonePending = null;
+  chromePhoneSent = false;
 
   document.getElementById('sjamArrivalPopup')?.remove();
 
@@ -2388,8 +2450,23 @@ function startChromeMonitoring(trip,resume=false){
 
   }
 
-  if(chromeTrip?.rev === trip.rev &&
-     chromeWatchId !== null)return;
+  if(
+  chromeTrip?.rev === trip.rev &&
+  (
+    chromeWatchId !== null ||
+    chromeNotified
+  )
+){
+
+  if(chromeNotified){
+
+    void retryChromeArrival();
+
+  }
+
+  return;
+
+}
 
   const token = ++chromeWatchVersion;
 
@@ -2416,7 +2493,9 @@ function startChromeMonitoring(trip,resume=false){
 
   chromeNotified = !!(same && saved.notified);
 
-  saveChromeMonitoring();
+chromePhoneSent = !!(same && saved.phoneSent);
+
+saveChromeMonitoring();
 
   updateChromePermission();
 
@@ -2425,16 +2504,33 @@ function startChromeMonitoring(trip,resume=false){
   el('sjamChromeDistance').textContent =
     '📍 Jarak dari pejabat —';
 
-  if(chromeNotified){
+  
+if(chromeNotified){
+
+  el('sjamStopChrome').style.display = 'none';
+
+  if(chromePhoneSent){
 
     chromeGPSStatus(
-      '✅ '+trip.plate+' telah tiba. Sila tekan Sahkan Tiba di Pejabat.'
+      '✅ '+trip.plate+
+      ' telah tiba. Notifikasi telah dihantar.'
     );
-    el('sjamStopChrome').style.display='none';
 
-    return;
+  }else{
+
+    chromeGPSStatus(
+      '⏳ '+trip.plate+
+      ' telah tiba. Mencuba penghantaran notifikasi.'
+    );
+
+    void retryChromeArrival();
 
   }
+
+  return;
+
+}
+
 
   chromeGPSStatus(
     '🟢 GPS aktif untuk '+trip.plate+'. Sedang mendapatkan lokasi…'
@@ -2586,7 +2682,9 @@ function restoreChromeMonitoring(){
 
   }
 
-  openPendingChromeArrival();
+    openPendingChromeArrival();
+
+  void retryChromeArrival();
 
 }
 
@@ -3237,5 +3335,4 @@ sjamTimeDialog.addEventListener('close',function(){
 
 </body>
 </html>
-
 
