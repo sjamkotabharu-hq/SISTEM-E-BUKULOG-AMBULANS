@@ -296,6 +296,21 @@ margin-top:15px;
   Menyemak kebenaran notifikasi...
 </div>
 
+
+<div
+  id="sjamWakeStatus"
+  role="status"
+  style="
+    font-size:14px;
+    color:#456174;
+    margin-bottom:12px;
+    background:#e4f3eb;
+    padding:10px;
+    border-radius:9px;
+  ">
+  📱 Screen Wake Lock: Tidak aktif
+</div>
+
 <button
   type="button"
   class="green"
@@ -303,6 +318,7 @@ margin-top:15px;
   onclick="testChromeNotification()">
   🔔 Uji Notifikasi Chrome
 </button>
+
 
 <div id="sjamChromeTestResult"
      role="status"
@@ -1537,7 +1553,188 @@ const chromeIcon = new URL(
 // STATUS GPS
 // ========================================
 
+
+// ========================================
+// SJAM - SCREEN WAKE LOCK V1
+// ========================================
+
+let sjamWakeLock = null;
+let sjamWakeRequesting = false;
+
+
+// STATUS SCREEN WAKE LOCK
+
+function sjamWakeStatus(text){
+
+  const box = el('sjamWakeStatus');
+
+  if(box){
+
+    box.textContent = text;
+
+  }
+
+}
+
+
+// SEMAK SAMA ADA GPS MASIH AKTIF
+
+function sjamWakeWanted(){
+
+  return (
+
+    !isSjamAndroid() &&
+
+    !!chromeTrip &&
+
+    chromeWatchId !== null &&
+
+    !chromeNotified &&
+
+    !document.hidden
+
+  );
+
+}
+
+
+// AKTIFKAN ATAU HENTIKAN WAKE LOCK
+
+async function syncSjamWakeLock(){
+
+  if(!sjamWakeWanted()){
+
+    const previous = sjamWakeLock;
+
+    sjamWakeLock = null;
+
+    sjamWakeStatus(
+      '📱 Screen Wake Lock: Tidak aktif'
+    );
+
+    if(previous && !previous.released){
+
+      try{
+
+        await previous.release();
+
+      }catch(error){
+
+        console.warn(error);
+
+      }
+
+    }
+
+    return;
+
+  }
+
+  // SEMAK SOKONGAN TELEFON
+
+  if(
+    !window.isSecureContext ||
+    !('wakeLock' in navigator)
+  ){
+
+    sjamWakeStatus(
+      '⚠️ Screen Wake Lock tidak disokong.'
+    );
+
+    return;
+
+  }
+
+  // ELAKKAN PERMINTAAN BERULANG
+
+  if(sjamWakeLock && !sjamWakeLock.released){
+
+    sjamWakeStatus(
+      '📱 Screen Wake Lock: AKTIF — Skrin dikekalkan menyala.'
+    );
+
+    return;
+
+  }
+
+  if(sjamWakeRequesting)return;
+
+  sjamWakeRequesting = true;
+
+  try{
+
+    const lock = await navigator.wakeLock.request(
+      'screen'
+    );
+
+    // SEMAK SEMULA SELEPAS PERMINTAAN
+
+    if(!sjamWakeWanted() || lock.released){
+
+      if(!lock.released){
+
+        await lock.release();
+
+      }
+
+      sjamWakeStatus(
+        '📱 Screen Wake Lock: Tidak aktif'
+      );
+
+      return;
+
+    }
+
+    sjamWakeLock = lock;
+
+    sjamWakeStatus(
+      '📱 Screen Wake Lock: AKTIF — Skrin dikekalkan menyala.'
+    );
+
+    // SEMAK JIKA SISTEM MELEPASKAN WAKE LOCK
+
+    lock.addEventListener('release',()=>{
+
+      if(sjamWakeLock !== lock)return;
+
+      sjamWakeLock = null;
+
+      sjamWakeStatus(
+        '📱 Screen Wake Lock: Dilepaskan'
+      );
+
+    });
+
+  }catch(error){
+
+    if(sjamWakeWanted()){
+
+      sjamWakeStatus(
+        '⚠️ Screen Wake Lock tidak dapat diaktifkan.'
+      );
+
+    }
+
+    console.warn(
+      'SJAM Wake Lock:',
+      error
+    );
+
+  }finally{
+
+    sjamWakeRequesting = false;
+
+  }
+
+}
+
+
+// ========================================
+// STATUS GPS ASAL
+// ========================================
+
 function chromeGPSStatus(text){
+
   el('sjamChromeStatus').textContent = text;
 }
 
@@ -2132,7 +2329,10 @@ function handleChromePosition(position,trip,token){
     }
 
     chromeWatchId=null;
-    el('sjamStopChrome').style.display='none';
+el('sjamStopChrome').style.display='none';
+
+// HENTIKAN SCREEN WAKE LOCK
+void syncSjamWakeLock();
 
     // Ketibaan sudah dikesan oleh GPS. Hantar notifikasi tambahan.
     // Popup website tidak bergantung pada kejayaan notifikasi ini.
@@ -2397,8 +2597,11 @@ function stopChromeMonitoring(){
   chromeLastFix = null;
 
   chromeHasExited = false;
-  chromeNotified = false;
-  chromeSending = false;
+chromeNotified = false;
+chromeSending = false;
+
+// HENTIKAN SCREEN WAKE LOCK
+void syncSjamWakeLock();
 
   try{
 
@@ -2509,6 +2712,9 @@ if(chromeNotified){
 
   el('sjamStopChrome').style.display = 'none';
 
+  // HENTIKAN SCREEN WAKE LOCK
+  void syncSjamWakeLock();
+
   if(chromePhoneSent){
 
     chromeGPSStatus(
@@ -2562,13 +2768,16 @@ if(chromeNotified){
 
           chromeWatchId = null;
 
-        }else{
+// HENTIKAN SCREEN WAKE LOCK
+void syncSjamWakeLock();
 
-          chromeGPSStatus(
-            '🟠 Sedang menunggu isyarat GPS.'
-          );
+}else{
 
-        }
+  chromeGPSStatus(
+    '🟠 Sedang menunggu isyarat GPS.'
+  );
+
+}
 
       },
 
@@ -2581,6 +2790,10 @@ if(chromeNotified){
     chromeGPSStatus('❌ '+error.message);
 
   }
+
+  // AKTIFKAN SCREEN WAKE LOCK
+
+  void syncSjamWakeLock();
 
 }
 
@@ -2810,12 +3023,14 @@ function resumeSjamChrome(){
 
   requestFreshChromeFix();
 
-  openPendingChromeArrival();
+openPendingChromeArrival();
 
-  void retryChromeArrival();
+void retryChromeArrival();
+
+// AKTIFKAN SEMULA SCREEN WAKE LOCK
+void syncSjamWakeLock();
 
 }
-
 
 document.addEventListener(
   'visibilitychange',
@@ -2831,9 +3046,11 @@ document.addEventListener(
 
     }
 
+    // SEMAK SEMULA SCREEN WAKE LOCK
+    void syncSjamWakeLock();
+
   }
 );
-
 
 window.addEventListener('online',()=>{
 
